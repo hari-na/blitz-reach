@@ -1,0 +1,539 @@
+<title>The Outreach Brief</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: a prepared brief. One 60ch column of Garamond with a 12rem margin
+     rail on its left carrying the statute, the citation and the rule being
+     applied. On a phone the rail reflows above its paragraph as a small sans
+     note. Accent appears only on citations and the capacity line. */
+  :root {
+    --page: #e9e7e0;
+    --page-2: #e1dfd6;
+    --ink: #14150f;
+    --ink-2: #4d4e46;
+    --ink-3: #85867c;
+    --accent: #8a3324;
+    --rule: #c6c4b8;
+    --rule-2: #d6d4c9;
+    --hatch: #cbc9be;
+    --serif: "EB Garamond", Georgia, serif;
+    --sans: "IBM Plex Sans", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page: #131410;
+      --page-2: #1a1b15;
+      --ink: #e4e2d6;
+      --ink-2: #a3a195;
+      --ink-3: #6f6e64;
+      --accent: #c4674d;
+      --rule: #30312a;
+      --rule-2: #26271f;
+      --hatch: #2b2c24;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --page: #131410;
+    --page-2: #1a1b15;
+    --ink: #e4e2d6;
+    --ink-2: #a3a195;
+    --ink-3: #6f6e64;
+    --accent: #c4674d;
+    --rule: #30312a;
+    --rule-2: #26271f;
+    --hatch: #2b2c24;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 1.125rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .sheet {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 4.5rem;
+  }
+
+  /* Cover sheet */
+  .cover { border-bottom: 2px solid var(--ink); padding-block: 1.75rem 1.5rem; }
+  .cover-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+    font-family: var(--sans);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  button.theme {
+    font-family: var(--sans);
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: none;
+    border: 1px solid var(--rule);
+    color: var(--ink-2);
+    padding: 0.28rem 0.55rem;
+    cursor: pointer;
+    border-radius: 0;
+  }
+  button.theme:hover { border-color: var(--ink-2); color: var(--ink); }
+  button.theme:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  h1 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(2rem, 6vw, 3.1rem);
+    line-height: 1.08;
+    margin: 1.75rem 0 0;
+    max-width: 26ch;
+    text-wrap: balance;
+  }
+  .deck {
+    margin: 1rem 0 0;
+    font-size: clamp(1.05rem, 2.8vw, 1.25rem);
+    color: var(--ink-2);
+    max-width: 48ch;
+  }
+  .fields {
+    display: grid;
+    gap: 0.35rem 1.5rem;
+    margin-top: 1.75rem;
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    color: var(--ink-2);
+    grid-template-columns: 5.5rem 1fr;
+  }
+  .fields dt { color: var(--ink-3); letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.66rem; padding-top: 0.15rem; }
+  .fields dd { margin: 0; min-width: 0; }
+
+  /* Article grid with margin rail */
+  article { margin-top: 3rem; }
+  .blk { display: grid; gap: 0.35rem 2rem; }
+  @media (min-width: 58rem) {
+    .blk { grid-template-columns: 12rem minmax(0, 60ch); }
+    .blk > .note { grid-column: 1; text-align: right; padding-top: 0.3rem; }
+    .blk > .main { grid-column: 2; }
+  }
+  .main { min-width: 0; }
+  .note {
+    font-family: var(--sans);
+    font-size: 0.73rem;
+    line-height: 1.55;
+    color: var(--ink-3);
+    border-top: 1px solid var(--rule-2);
+    padding-top: 0.4rem;
+    margin-bottom: 0.5rem;
+  }
+  @media (min-width: 58rem) { .note { border-top: none; border-right: 1px solid var(--rule-2); padding-right: 0.9rem; margin-bottom: 0; } }
+  .note b { display: block; color: var(--accent); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.65rem; margin-bottom: 0.2rem; }
+
+  h2 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(1.35rem, 3.6vw, 1.7rem);
+    line-height: 1.2;
+    margin: 0 0 0.6rem;
+    text-wrap: balance;
+  }
+  .num {
+    font-family: var(--sans);
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+  h3 {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+    margin: 1.6rem 0 0.4rem;
+  }
+  p { margin: 0 0 0.85rem; }
+  section.part { margin-top: 3.25rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  section.part:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+
+  .pull {
+    font-size: 1.3rem;
+    line-height: 1.4;
+    font-style: italic;
+    border-left: 2px solid var(--accent);
+    padding-left: 1rem;
+    margin: 1.4rem 0;
+    max-width: 44ch;
+  }
+  .pull .attr {
+    display: block;
+    font-family: var(--sans);
+    font-style: normal;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-top: 0.6rem;
+  }
+
+  /* Exhibit: the four calls */
+  .exhibit { border: 1px solid var(--rule); margin: 1.25rem 0; }
+  .exhibit caption, .exhibit .cap {
+    font-family: var(--sans);
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    background: var(--page-2);
+    display: block;
+  }
+  .ex-row { display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--rule-2); padding: 0.7rem 0.75rem; gap: 0.15rem; }
+  .ex-row:first-of-type { border-top: none; }
+  @media (min-width: 40rem) { .ex-row { grid-template-columns: 13rem 1fr; gap: 0 1.2rem; align-items: baseline; } }
+  .ex-row .s { font-family: var(--sans); font-size: 0.76rem; font-weight: 500; min-width: 0; }
+  .ex-row .d { font-size: 1rem; color: var(--ink-2); line-height: 1.5; min-width: 0; }
+
+  /* Rules / floors */
+  .rules { border-top: 1px solid var(--rule); margin: 1.25rem 0; }
+  .rule-r { display: grid; grid-template-columns: 3.4rem 1fr; gap: 0 0.8rem; padding: 0.55rem 0; border-bottom: 1px solid var(--rule-2); align-items: baseline; }
+  .rule-r .k { font-family: var(--mono); font-size: 0.76rem; color: var(--accent); }
+  .rule-r.weak .k { color: var(--ink-3); }
+  .rule-r .v { font-size: 1rem; min-width: 0; }
+  .rule-r .v small { display: block; font-family: var(--sans); font-size: 0.72rem; color: var(--ink-3); line-height: 1.5; margin-top: 0.1rem; }
+
+  .floors { display: grid; gap: 0.9rem; margin: 1.25rem 0; }
+  @media (min-width: 34rem) { .floors { grid-template-columns: 1fr 1fr; } }
+  .floor { border-top: 2px solid var(--ink); padding-top: 0.5rem; min-width: 0; }
+  .floor b { font-family: var(--mono); font-weight: 500; font-size: 1.3rem; display: block; font-variant-numeric: tabular-nums; }
+  .floor span { font-family: var(--sans); font-size: 0.76rem; color: var(--ink-2); line-height: 1.55; display: block; margin-top: 0.2rem; }
+
+  /* Docket */
+  .docket { border-top: 2px solid var(--ink); margin-top: 1.25rem; }
+  .item { display: grid; grid-template-columns: 1fr; gap: 0.3rem; padding: 0.95rem 0; border-bottom: 1px solid var(--rule-2); }
+  @media (min-width: 58rem) {
+    .item { grid-template-columns: 12rem minmax(0, 1fr); gap: 0 2rem; }
+    .item .cite-rail { grid-column: 1; text-align: right; }
+  }
+  .cite-rail {
+    font-family: var(--sans);
+    font-size: 0.71rem;
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+  .cite-rail .vd { display: block; color: var(--ink-2); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.64rem; }
+  .cite-rail .vd.ok { color: var(--accent); }
+  .item .body { min-width: 0; }
+  .item .co { font-family: var(--serif); font-weight: 600; font-size: 1.1rem; display: block; }
+  .item .no { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .item .why { font-size: 1rem; line-height: 1.55; color: var(--ink-2); margin-top: 0.2rem; }
+  .item .why strong { color: var(--ink); font-weight: 600; }
+
+  .capline { display: grid; grid-template-columns: 1fr; gap: 0.4rem; padding: 1rem 0 0.9rem; }
+  @media (min-width: 58rem) { .capline { grid-template-columns: 12rem minmax(0, 1fr); gap: 0 2rem; } .capline .lab { text-align: right; } }
+  .capline .lab { font-family: var(--sans); font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  .capline .bar { border-top: 2px dashed var(--accent); align-self: center; min-width: 0; }
+  .capnote { font-family: var(--sans); font-size: 0.8rem; color: var(--ink-2); line-height: 1.6; max-width: 62ch; margin: 0 0 0.9rem; }
+  @media (min-width: 58rem) { .capnote { margin-left: 14rem; } }
+
+  .pending {
+    display: inline-block;
+    background: repeating-linear-gradient(135deg, var(--hatch) 0 3px, transparent 3px 6px);
+    border-bottom: 1px solid var(--ink-3);
+    color: transparent;
+    user-select: none;
+  }
+  .legend {
+    font-family: var(--sans);
+    font-size: 0.73rem;
+    color: var(--ink-3);
+    background: var(--page-2);
+    border: 1px solid var(--rule);
+    padding: 0.65rem 0.8rem;
+    line-height: 1.6;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1rem 0 0;
+  }
+  .legend .sw { width: 2.4rem; height: 0.8rem; flex: 0 0 auto; }
+
+  .lookup { border: 1px solid var(--rule); background: var(--page-2); padding: 1.1rem 1rem; margin-top: 1rem; }
+  .lookup .bar2 { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+  .lookup input { flex: 1 1 13rem; min-width: 0; font-family: var(--serif); font-size: 1.05rem; padding: 0.5rem 0.65rem; background: var(--page); border: 1px solid var(--rule); color: var(--ink); }
+  .lookup button { font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.5rem 0.9rem; background: none; border: 1px solid var(--rule); color: var(--ink-3); }
+  .stub { font-family: var(--sans); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+
+  .sign { margin-top: 3rem; padding-top: 1.25rem; border-top: 2px solid var(--ink); }
+  .sign p { font-size: 1.2rem; line-height: 1.5; max-width: 46ch; font-style: italic; }
+  footer { margin-top: 2.5rem; font-family: var(--sans); font-size: 0.7rem; color: var(--ink-3); line-height: 1.85; }
+</style>
+
+<div class="sheet">
+  <div class="cover">
+    <div class="cover-top">
+      <span>Prepared brief &nbsp;/&nbsp; not for circulation</span>
+      <button class="theme" id="t" type="button" aria-pressed="false">Dark</button>
+    </div>
+    <h1>Where I would spend Zamp's outreach week.</h1>
+    <p class="deck">I called four business owners to find a gap in what Zamp solves. The gap I found was not in the product, so this brief answers the question that was actually in the way.</p>
+    <dl class="fields">
+      <dt>From</dt><dd>Hari Narayanan</dd>
+      <dt>Subject</dt><dd>Which companies to approach, and the filed reason for each</dd>
+      <dt>Evidence</dt><dd>Four recorded interviews, November 2026. A corpus of 3,825 Indian annual reports, parsed locally.</dd>
+      <dt>Status</dt><dd>Method final. Extraction pass in progress, so company names and figures on the docket are withheld rather than estimated.</dd>
+    </dl>
+  </div>
+
+  <article>
+    <section class="part">
+      <div class="blk">
+        <div class="note"><b>Part one</b>Four interviews, around twenty minutes each, recorded with consent. No subject was shown a list of problems to agree with.</div>
+        <div class="main">
+          <span class="num">Part one</span>
+          <h2>I asked what goes wrong, week to week.</h2>
+          <p>My intention was to come back with a feature to propose. So I asked open questions: what breaks, who fixes it, what it costs, and what you have tried. The answers did not point at a missing capability.</p>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="note"><b>Exhibit A</b>Subjects, in the order called.</div>
+        <div class="main">
+          <div class="exhibit">
+            <span class="cap">The four calls</span>
+            <div class="ex-row"><span class="s">Travel and tours, Erode</span><span class="d">Nine years old, 150 bookings a month. Says everything is systemized. Has never reconciled a resort commission settlement.</span></div>
+            <div class="ex-row"><span class="s">Quicklime processing, Udaipur</span><span class="d">Two plants, 2,100 tons a month. Sets his own prices, issues debit notes two or three times a year, judges the loss too small to work on.</span></div>
+            <div class="ex-row"><span class="s">Teleradiology, reads for the UK</span><span class="d">Three people. His customer counts the studies, drafts the invoice, and he copies it. He works inside their system and keeps no record of his own.</span></div>
+            <div class="ex-row"><span class="s">Motor rewinding, Coimbatore</span><span class="d">Fifty clients, eighty percent of revenue from ten of them. Purchase orders arrive as PDFs inside hundreds of daily emails and get typed into Excel by hand.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="note"><b>Finding 1</b>Two subjects, unrelated industries, two days apart, described the same product unprompted.</div>
+        <div class="main">
+          <h3>Nobody was missing a feature.</h3>
+          <p>One asked for a shared place where arriving documents get collated and the form comes pre-filled. The other asked for something that recognizes a PDF as a purchase order and posts it into the ERP. Neither believed that thing existed. One of them sells to ten customers that each turn over more than two thousand crore, which puts him one step away from exactly the companies this software is sold to.</p>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="note"><b>Finding 2</b>Volunteered in the closing minute of interview three, after the formal questions had ended.</div>
+        <div class="main">
+          <p class="pull">Ideally, there should be a reasonable way of checking what you have done. But unfortunately, the company doesn't allow that.<span class="attr">Teleradiology, unprompted</span></p>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="note"><b>Finding 3</b>Asked what would have to be true for him to stop checking things himself.</div>
+        <div class="main">
+          <h3>And where they did know, they would not buy it.</h3>
+          <p>The travel owner said he would have to quit the company. He was not joking, and he was not talking about whether the software works. He holds a reasoned belief that automating his back office would damage the thing he sells. Handing a stranger your finances is a different decision from buying a tool.</p>
+          <p>Four calls cannot tell you whether there is a feature gap. They can show that the category is invisible to the people inside it, and that the ones who can see it start from distrust.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="part">
+      <div class="blk">
+        <div class="note"><b>Part two</b>The constraint, restated.</div>
+        <div class="main">
+          <span class="num">Part two</span>
+          <h2>Not what to build. Where to spend the week.</h2>
+          <p>If awareness and trust are the binding constraint, the scarce resource is attention, mine and theirs. A small team can open maybe a dozen serious conversations in a week. The question is which twelve, and what you open with.</p>
+          <p>Those are one question. An approach that says we help companies like yours automate finance operations is indistinguishable from the forty others that arrived that morning. An approach that names a figure the company filed itself, cites the page it sits on, and asks one question about it can be checked in thirty seconds. Being checkable is the trust mechanism, and at first contact there is nothing else on offer.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="part">
+      <div class="blk">
+        <div class="note"><b>Part three</b>Method. Everything below is filed, audited and page-numbered by somebody other than me.</div>
+        <div class="main">
+          <span class="num">Part three</span>
+          <h2>Read what they were required to file.</h2>
+          <p>Indian listed companies disclose, under statute, things that are inconvenient to disclose. Interest accrued on late payment to small suppliers. Statutory dues unpaid past six months, reported by the auditor rather than the company. Disputed tax demands, itemized one by one. The engine reads annual reports and tests five hypotheses, each tied to a disclosure that has to exist.</p>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="note"><b>Authorities</b>MSMED Act disclosure. CARO 2020 clause vii(a). Schedule III contingent liabilities. Section 43B(h) from AY 2024-25.</div>
+        <div class="main">
+          <div class="rules">
+            <div class="rule-r"><span class="k">H01</span><span class="v">Interest on late payment to micro and small suppliers<small>MSMED disclosure in the notes. Sized off accrued interest, never the principal balance.</small></span></div>
+            <div class="rule-r"><span class="k">H02</span><span class="v">Payables cycle out of line with the sector<small>Computable from any report, weak on its own, so it supports and never leads.</small></span></div>
+            <div class="rule-r"><span class="k">H03</span><span class="v">Interest exposure on disputed GST demands<small>Contingent liabilities annexure, GST only. Other heads carry different interest rules.</small></span></div>
+            <div class="rule-r"><span class="k">H04</span><span class="v">Undisputed statutory dues outstanding over six months<small>CARO 2020 clause vii(a). The auditor has to report it and the company would rather not.</small></span></div>
+            <div class="rule-r weak"><span class="k">H05</span><span class="v">Open headcount in reconciliation and payables<small>Deliberately weak. Kept in to prove the engine labels weak evidence as weak.</small></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="note"><b>Thresholds</b>Both expressed as a share of the company's own annual revenue, taken from the same filing.</div>
+        <div class="main">
+          <div class="floors">
+            <div class="floor"><b>0.1%</b><span>Materiality floor. Below this a finding is noise, whatever it is, and is discarded with its size recorded.</span></div>
+            <div class="floor"><b>0.5%</b><span>Lead floor, on better than weak evidence. Below this a finding may support a conversation but cannot be the reason for one.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="note"><b>Constraints</b>Three, enforced by the code rather than by my discipline.</div>
+        <div class="main">
+          <h3>What the engine is not allowed to do.</h3>
+          <p>No language model decides whether there is a problem, and none produces a number. Every figure comes out of a parser and carries the page it came from. If the revenue line was not captured, nothing can be divided by it, so the engine abstains rather than invent a denominator.</p>
+          <p>A qualifier can veto a company without creating a finding. If the company's own credit rating sits below investment grade, little else matters. The finding still prints, next to the reason not to call.</p>
+          <p>A context shapes a brief without scoring it. Related party trade volume is the largest figure in any of these filings and it stays a ratio forever, because no filing states what it costs to reconcile an intercompany invoice, and multiplying a real volume by a rate I invented is the exact failure this is built to avoid.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="part">
+      <div class="blk">
+        <div class="note"><b>Part four</b>Capacity set at three. One person, one week, prepared properly.</div>
+        <div class="main">
+          <span class="num">Part four</span>
+          <h2>The docket: ten companies, and the three I would call.</h2>
+          <p>The capacity line is a choice, not a score. Everything below it stays in this brief, because a ranker that shows you only its winners is indistinguishable from one that is broken. The refusals are the evidence that the judgment is real.</p>
+          <div class="legend">
+            <span class="sw pending" aria-hidden="true"></span>
+            <span>Hatched blocks are company names, figures and page numbers that land when the extraction pass finishes. Verdicts and grounds are the engine's own wording, unedited.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="docket">
+        <div class="item">
+          <div class="cite-rail"><span class="vd ok">Actionable</span>CARO annexure vii(a), p.<span class="pending">000</span>, FY<span class="pending">0000</span></div>
+          <div class="body"><span class="no">01</span> <span class="co"><span class="pending">Companyname Industries</span></span>
+            <p class="why"><strong>H04 undisputed statutory dues outstanding over six months</strong> is filed, sized at <span class="pending">00.0 cr</span> a year, <span class="pending">0.00%</span> of revenue, and rests on high-confidence evidence.</p></div>
+        </div>
+        <div class="item">
+          <div class="cite-rail"><span class="vd ok">Actionable</span>MSMED note, p.<span class="pending">000</span>, with C01</div>
+          <div class="body"><span class="no">02</span> <span class="co"><span class="pending">Companyname Cements</span></span>
+            <p class="why"><strong>H01 interest on late payment to micro and small suppliers</strong> is filed, sized at <span class="pending">00.0 cr</span> a year, <span class="pending">0.00%</span> of revenue. C01 adds that the share of purchases from small suppliers is rising, so the exposure is growing rather than steady.</p></div>
+        </div>
+        <div class="item">
+          <div class="cite-rail"><span class="vd ok">Actionable</span>Contingent liabilities, p.<span class="pending">000</span>, with C02</div>
+          <div class="body"><span class="no">03</span> <span class="co"><span class="pending">Companyname Steel</span></span>
+            <p class="why"><strong>H03 interest exposure on disputed GST demands</strong> is filed, sized at <span class="pending">00.0 cr</span> a year, <span class="pending">0.00%</span> of revenue, on medium-confidence evidence. C02 puts the group at a complex close.</p></div>
+        </div>
+
+        <div class="capline"><span class="lab">Capacity line / 3 of 10</span><span class="bar" role="separator"></span></div>
+        <p class="capnote">Below here the engine declined. Five different refusals, which are five different things, and each entry says which one applied.</p>
+
+        <div class="item">
+          <div class="cite-rail"><span class="vd">Thin</span>Findings recorded, none promoted</div>
+          <div class="body"><span class="no">04</span> <span class="co"><span class="pending">Companyname Papers</span></span>
+            <p class="why"><span class="pending">0</span> findings clear the materiality floor but none clears the 0.5% lead floor on better than weak evidence. There is something here, and it is not yet a reason to call anyone.</p></div>
+        </div>
+        <div class="item">
+          <div class="cite-rail"><span class="vd">Abstain / vetoed</span>Long-term rating below investment grade</div>
+          <div class="body"><span class="no">05</span> <span class="co"><span class="pending">Companyname Textiles</span></span>
+            <p class="why">H04 is filed and material at <span class="pending">0.00%</span> of revenue, and this company should still not be approached: the rating sits below investment grade, so the money to pay for a fix is itself the thing in question. The finding stays in the brief.</p></div>
+        </div>
+        <div class="item">
+          <div class="cite-rail"><span class="vd">Abstain / below floor</span>Largest finding under 0.1% of revenue</div>
+          <div class="body"><span class="no">06</span> <span class="co"><span class="pending">Companyname Chemicals</span></span>
+            <p class="why"><span class="pending">0</span> hypotheses fired and every one came in below the 0.1% materiality floor. The largest was interest on late payment to micro and small suppliers at <span class="pending">0.0 cr</span> a year, <span class="pending">0.00%</span> of revenue. Nothing here is worth an outbound conversation.</p></div>
+        </div>
+        <div class="item">
+          <div class="cite-rail"><span class="vd">Abstain / clean</span>Five of five ran on complete filings</div>
+          <div class="body"><span class="no">07</span> <span class="co"><span class="pending">Companyname Motors</span></span>
+            <p class="why">No hypothesis fired. All five ran on complete filings and found nothing. This company has been read, not left unread, and there is no way in on this evidence.</p></div>
+        </div>
+        <div class="item">
+          <div class="cite-rail"><span class="vd">Abstain / unsized</span>No revenue line captured</div>
+          <div class="body"><span class="no">08</span> <span class="co"><span class="pending">Companyname Foods</span></span>
+            <p class="why">No revenue figure was captured, so no finding can be tested against the materiality floor. Sizing a problem without a denominator is the error this engine exists to avoid.</p></div>
+        </div>
+        <div class="item">
+          <div class="cite-rail"><span class="vd">Abstain / capture incomplete</span>Filings missing, not clean</div>
+          <div class="body"><span class="no">09</span> <span class="co"><span class="pending">Companyname Infra</span></span>
+            <p class="why">No hypothesis fired, and <span class="pending">0</span> of 5 could not be tested at all for want of the filings they need. This is an unfinished capture, not a clean company, and it is the one refusal that is my fault rather than theirs.</p></div>
+        </div>
+        <div class="item">
+          <div class="cite-rail"><span class="vd">Abstain / silence uninformative</span>C01 below the 5% relevance floor</div>
+          <div class="body"><span class="no">10</span> <span class="co"><span class="pending">Companyname Power</span></span>
+            <p class="why">No hypothesis fired, and C01 reports that only <span class="pending">0.00%</span> of purchases come from micro and small suppliers, below the floor where that silence means anything. H01 staying quiet here is not evidence of discipline. There was almost nothing to be late on.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="part">
+      <div class="blk">
+        <div class="note"><b>Part five</b>Next build, not built.</div>
+        <div class="main">
+          <span class="num">Part five</span>
+          <h2>One company at a time.</h2>
+          <div class="lookup">
+            <p style="margin:0;font-size:1rem;color:var(--ink-2)">The docket answers which companies. The other half is the question someone asks at 9am about a specific name on a specific list.</p>
+            <div class="bar2">
+              <input id="q" type="text" placeholder="Company name, or drop an annual report" aria-label="Company name or annual report">
+              <button type="button" disabled>Read it</button>
+            </div>
+            <p style="margin:0.8rem 0 0;font-size:0.95rem;color:var(--ink-2)"><span class="stub">Not wired up yet.</span> The parser, the floors and the refusals exist. What is missing is the path from one uploaded PDF to one brief.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="sign">
+      <p>Any tool in this category will write you a confident paragraph about whatever company you type into it. That is exactly why nobody answers those emails. This one reads a thousand companies and refuses most of them, so the few it does not refuse are worth an hour of someone's time.</p>
+    </div>
+  </article>
+
+  <footer>
+    Hari Narayanan &nbsp;/&nbsp; AI Product Manager application &nbsp;/&nbsp; Zamp<br>
+    Four interviews recorded November 2026. Corpus of 3,825 annual reports, parsed locally. Figures pending extraction are hatched rather than estimated.
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById("t");
+    function sysDark() {
+      return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    }
+    function isDark() {
+      var set = root.getAttribute("data-theme");
+      return set === "dark" || (!set && sysDark());
+    }
+    function label() {
+      btn.textContent = isDark() ? "Light" : "Dark";
+      btn.setAttribute("aria-pressed", isDark() ? "true" : "false");
+    }
+    try {
+      var saved = localStorage.getItem("hn-theme");
+      if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+    } catch (e) {}
+    label();
+    btn.addEventListener("click", function () {
+      var next = isDark() ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("hn-theme", next); } catch (e) {}
+      label();
+    });
+    var q = document.getElementById("q");
+    if (q) q.addEventListener("keydown", function (e) { if (e.key === "Enter") e.preventDefault(); });
+  })();
+</script>
