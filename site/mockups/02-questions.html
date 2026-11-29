@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 Questions</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Mockup 02, "Questions".
+   Monochrome on warm white. No accent hue at all; weight and scale do the
+   work. The page is a sequence of questions: one sticks on the left in very
+   large type while its evidence scrolls past on the right, and the step ticks
+   fill as you go. Built to be screen recorded. */
+:root {
+  --bg: #fcfcfa;
+  --bg-2: #f2f2ee;
+  --ink: #141310;
+  --ink-2: #4a4945;
+  --ink-3: #8d8c86;
+  --line: #e2e1dc;
+  --line-2: #cfcec8;
+  --hatch: #e0dfd9;
+  --sans: "Geist", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  --bg: #0e0e0c;
+  --bg-2: #171715;
+  --ink: #f3f2ee;
+  --ink-2: #b7b6b0;
+  --ink-3: #76756f;
+  --line: #262623;
+  --line-2: #35342f;
+  --hatch: #272723;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --bg: #0e0e0c;
+    --bg-2: #171715;
+    --ink: #f3f2ee;
+    --ink-2: #b7b6b0;
+    --ink-3: #76756f;
+    --line: #262623;
+    --line-2: #35342f;
+    --hatch: #272723;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink-2);
+  font-family: var(--sans); font-size: 16px; line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 72rem; margin: 0 auto; padding: 0 clamp(18px, 5vw, 56px); }
+
+/* Top */
+.topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 50; mix-blend-mode: normal; }
+.topbar .inner { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+.logo { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); }
+.tog { font-family: var(--mono); font-size: 0.68rem; border: 1px solid var(--line-2); background: var(--bg); color: var(--ink-3); padding: 0.3rem 0.6rem; border-radius: 999px; cursor: pointer; }
+.tog:hover { color: var(--ink); }
+
+/* Hero */
+.hero { min-height: 82vh; display: flex; align-items: center; padding-block: 7rem 4rem; }
+.hero h1 {
+  font-size: clamp(2.5rem, 7.4vw, 5.4rem);
+  font-weight: 400; letter-spacing: -0.042em; line-height: 0.99;
+  color: var(--ink); margin: 0; max-width: 16ch; text-wrap: balance;
+}
+.hero h1 b { font-weight: 600; }
+.hero .under { box-shadow: inset 0 -0.14em 0 var(--line-2); }
+.hero p { font-size: clamp(1.05rem, 2.1vw, 1.3rem); max-width: 42ch; margin: 1.8rem 0 0; }
+.hero .meta { display: flex; flex-wrap: wrap; gap: 0.4rem 2.25rem; margin-top: 2.5rem; font-family: var(--mono); font-size: 0.73rem; letter-spacing: 0.04em; color: var(--ink-3); }
+.hero .meta b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Story: sticky question + scrolling evidence */
+.story { display: grid; gap: 0; border-top: 1px solid var(--line); }
+@media (min-width: 60rem) { .story { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 0 5rem; } }
+
+.aside {
+  position: sticky; top: 56px; z-index: 30;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  padding-block: 0.85rem 0.9rem;
+}
+@media (min-width: 60rem) {
+  .aside { top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; border-bottom: none; padding-block: 0; }
+}
+.qbox { position: relative; min-height: 3.2rem; }
+@media (min-width: 60rem) { .qbox { min-height: 9.5rem; } }
+.q {
+  position: absolute; inset: 0;
+  font-size: clamp(1.05rem, 3.6vw, 2.15rem);
+  font-weight: 500; letter-spacing: -0.032em; line-height: 1.12; color: var(--ink);
+  opacity: 0; transform: translateY(8px); transition: opacity .45s ease, transform .45s ease;
+  pointer-events: none; text-wrap: balance;
+}
+.q.on { opacity: 1; transform: none; }
+.ticks { display: flex; gap: 0.3rem; margin-top: 0.7rem; }
+@media (min-width: 60rem) { .ticks { margin-top: 1.6rem; gap: 0.35rem; } }
+.ticks i { display: block; height: 2px; width: 1.6rem; background: var(--line-2); transition: background .35s ease; }
+.ticks i.on { background: var(--ink); }
+.counter { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; color: var(--ink-3); margin-top: 0.55rem; }
+@media (min-width: 60rem) { .counter { margin-top: 1rem; } }
+
+.steps { min-width: 0; }
+.step { padding-block: clamp(3rem, 9vh, 7rem); border-bottom: 1px solid var(--line); }
+.step:last-child { border-bottom: none; }
+.step h2 { font-size: clamp(1.3rem, 2.6vw, 1.7rem); font-weight: 600; letter-spacing: -0.028em; line-height: 1.2; color: var(--ink); margin: 0 0 0.9rem; max-width: 24ch; }
+.step p { margin: 0 0 1.05rem; max-width: 56ch; }
+.kicker { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 1rem; }
+
+/* Callers */
+.people { display: grid; gap: 0; border-top: 1px solid var(--line); margin-top: 1.5rem; }
+.person { display: grid; grid-template-columns: 2.6rem minmax(0,1fr); gap: 0 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); align-items: start; }
+.person .i { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-3); padding-top: 0.25rem; }
+.person b { display: block; color: var(--ink); font-weight: 500; letter-spacing: -0.015em; }
+.person span { font-size: 0.93rem; color: var(--ink-3); }
+
+/* Findings */
+.finds { display: grid; gap: 1.6rem; margin-top: 1.5rem; }
+.find { border-top: 2px solid var(--ink); padding-top: 0.8rem; max-width: 56ch; }
+.find b { display: block; color: var(--ink); font-weight: 600; letter-spacing: -0.02em; font-size: 1.05rem; margin-bottom: 0.25rem; }
+.find p { margin: 0; font-size: 0.97rem; }
+
+blockquote {
+  margin: 2rem 0 0; padding: 0; border: none;
+  font-size: clamp(1.2rem, 3vw, 1.75rem); font-weight: 400;
+  letter-spacing: -0.03em; line-height: 1.26; color: var(--ink); max-width: 24ch;
+}
+blockquote .src { display: block; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; color: var(--ink-3); margin-top: 1rem; font-weight: 400; }
+
+/* Numbers */
+.nums { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 1.5rem; }
+@media (min-width: 34rem) { .nums { grid-template-columns: 1fr 1fr 1fr; } }
+.num { background: var(--bg); padding: 1rem 1.05rem; min-width: 0; }
+.num b { display: block; font-size: 1.7rem; font-weight: 500; letter-spacing: -0.035em; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.num span { font-size: 0.86rem; color: var(--ink-3); display: block; margin-top: 0.25rem; }
+
+/* Docket */
+.docket { margin-top: 1.5rem; border-top: 2px solid var(--ink); }
+.row { display: grid; grid-template-columns: 1fr; gap: 0.25rem; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
+@media (min-width: 46rem) { .row { grid-template-columns: 1.8rem 11rem minmax(0,1fr); gap: 0 1.2rem; align-items: start; } }
+.row .k { font-family: var(--mono); font-size: 0.74rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.row .c { min-width: 0; }
+.row .nm { display: block; color: var(--ink); font-weight: 500; letter-spacing: -0.015em; }
+.row .st { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); display: block; margin-top: 0.2rem; }
+.row.up .st { color: var(--ink); }
+.row .w { font-size: 0.93rem; min-width: 0; }
+.row .w b { color: var(--ink); font-weight: 600; }
+.row .w .cite { display: block; font-family: var(--mono); font-size: 0.72rem; color: var(--ink-3); margin-top: 0.25rem; }
+.cut { display: flex; align-items: center; gap: 0.85rem; padding: 1.1rem 0 1rem; border-bottom: 1px solid var(--line); }
+.cut .t { font-family: var(--mono); font-size: 0.67rem; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink); flex: 0 0 auto; }
+.cut .l { flex: 1 1 auto; min-width: 1rem; height: 0; border-top: 2px dashed var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 1s cubic-bezier(.22,.8,.3,1); }
+.cut.on .l { transform: scaleX(1); }
+
+.ph { display: inline-block; color: transparent; user-select: none; background: repeating-linear-gradient(135deg, var(--hatch) 0 4px, transparent 4px 8px); border-bottom: 1px solid var(--line-2); }
+.legend { font-family: var(--mono); font-size: 0.71rem; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1.1rem; line-height: 1.55; }
+.legend .sw { width: 2.2rem; height: 0.8rem; flex: 0 0 auto; }
+
+.lookup { margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 1.25rem; }
+.lookup .bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; max-width: 34rem; }
+.lookup input { flex: 1 1 14rem; min-width: 0; font-family: var(--sans); font-size: 0.97rem; padding: 0.7rem 0; border: none; border-bottom: 1px solid var(--line-2); background: none; color: var(--ink); }
+.lookup input:focus { outline: none; border-bottom-color: var(--ink); }
+.lookup button { font-family: var(--mono); font-size: 0.74rem; padding: 0.6rem 1rem; border: 1px solid var(--line-2); background: none; color: var(--ink-3); border-radius: 999px; }
+.soon { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); }
+
+.closer { padding-block: clamp(4rem, 10vw, 8rem); border-top: 1px solid var(--line); }
+.closer p { font-size: clamp(1.3rem, 3.4vw, 2.1rem); font-weight: 400; letter-spacing: -0.032em; line-height: 1.24; color: var(--ink); max-width: 26ch; margin: 0; }
+footer { border-top: 1px solid var(--line); padding-block: 2rem 3rem; font-family: var(--mono); font-size: 0.71rem; color: var(--ink-3); line-height: 1.9; }
+
+.r { opacity: 0; transform: translateY(12px); transition: opacity .65s ease, transform .65s cubic-bezier(.22,.8,.3,1); transition-delay: calc(var(--i,0) * 65ms); }
+.r.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .r { opacity: 1; transform: none; transition: none; }
+  .q { transition: none; }
+  .cut .l { transform: scaleX(1); transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap inner">
+    <span class="logo">grounds</span>
+    <button class="tog" id="tog" type="button">dark</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <h1 class="r">I went to find a feature. I came back with a <b class="under">different question</b>.</h1>
+      <p class="r" style="--i:1">Four business owners, twenty minutes each. Then 3,825 annual reports. This page is the thought process in the order it happened.</p>
+      <div class="meta r" style="--i:2">
+        <span><b id="cA">0</b> reports read</span>
+        <span><b>4</b> interviews</span>
+        <span><b>6</b> questions</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="story">
+    <div class="aside">
+      <div class="qbox">
+        <p class="q on" data-k="0">What actually goes wrong out there?</p>
+        <p class="q" data-k="1">Who did I ask?</p>
+        <p class="q" data-k="2">What came back?</p>
+        <p class="q" data-k="3">So what is the real problem?</p>
+        <p class="q" data-k="4">Which companies, then?</p>
+        <p class="q" data-k="5">And what happens next?</p>
+      </div>
+      <div class="ticks" id="ticks" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="counter" id="counter">01 / 06</p>
+    </div>
+
+    <div class="steps">
+      <section class="step" data-k="0">
+        <p class="kicker r">Where I started</p>
+        <h2 class="r" style="--i:1">I asked four owners what breaks in a week.</h2>
+        <p class="r" style="--i:2">My intention was to come back with a feature to propose. So the questions stayed open. What breaks, who fixes it, what it costs, what you have tried. Around twenty minutes each, recorded. Nobody was handed a list of problems to agree with.</p>
+        <p class="r" style="--i:3">I am not using their names here. What they do is the part that matters.</p>
+      </section>
+
+      <section class="step" data-k="1">
+        <p class="kicker r">The four</p>
+        <h2 class="r" style="--i:1">Four businesses, four shapes of the same week.</h2>
+        <div class="people r" style="--i:2">
+          <div class="person"><span class="i">01</span><span><b>A travel and tours operator, Erode</b><span>Nine years old, 150 bookings a month. Says everything is systemized.</span></span></div>
+          <div class="person"><span class="i">02</span><span><b>A quicklime processor, Udaipur</b><span>Two plants, 2,100 tons a month. Sets his own prices and absorbs small losses on purpose.</span></span></div>
+          <div class="person"><span class="i">03</span><span><b>A teleradiologist reading for UK hospitals</b><span>Three people, working entirely inside the client's system.</span></span></div>
+          <div class="person"><span class="i">04</span><span><b>A motor rewinding workshop, Coimbatore</b><span>Fifty clients, eighty percent of revenue from ten of them.</span></span></div>
+        </div>
+      </section>
+
+      <section class="step" data-k="2">
+        <p class="kicker r">What came back</p>
+        <h2 class="r" style="--i:1">Three things, and none of them was a missing feature.</h2>
+        <div class="finds">
+          <div class="find r" style="--i:1"><b>They described software that already exists.</b><p>Two of them, unrelated industries, two days apart, unprompted: documents arrive as PDFs and a person types them into the system of record. Neither believed that thing existed.</p></div>
+          <div class="find r" style="--i:2"><b>The one who wanted it is locked out.</b><p>His customer counts the work, drafts the invoice, and he copies it. He keeps no record of his own, for privacy reasons that are entirely real.</p></div>
+          <div class="find r" style="--i:3"><b>Knowing about it is not buying it.</b><p>Asked what would have to be true for him to stop checking everything himself, one owner said he would have to quit the company. He was not joking.</p></div>
+        </div>
+        <blockquote class="r" style="--i:4">Ideally, there should be a reasonable way of checking what you have done. But unfortunately, the company doesn't allow that.<span class="src">Caller 03, unprompted, at the end of the call</span></blockquote>
+      </section>
+
+      <section class="step" data-k="3">
+        <p class="kicker r">The turn</p>
+        <h2 class="r" style="--i:1">Not what to build. Where a small team spends its week.</h2>
+        <p class="r" style="--i:2">Four calls cannot tell you whether there is a feature gap. They can show that the category is invisible to the people inside it, and that the ones who can see it start from distrust.</p>
+        <p class="r" style="--i:3">So the scarce resource is attention, mine and theirs. Which companies do you reach out to, and what do you open with. Those are one question, because a reason the company filed itself, with the page it sits on, can be checked in thirty seconds. Being checkable is the only trust on offer at first contact.</p>
+        <div class="nums r" style="--i:4">
+          <div class="num"><b data-count="5">0</b><span>hypotheses, each tied to a disclosure that must exist under statute</span></div>
+          <div class="num"><b>0.1%</b><span>of revenue. Below it a finding is noise, whatever it is</span></div>
+          <div class="num"><b>0.5%</b><span>of revenue on better than weak evidence, or it cannot lead</span></div>
+        </div>
+        <p class="r" style="--i:5; margin-top:1.25rem">No language model decides whether there is a problem, and none produces a number. Every figure carries the page it came from.</p>
+      </section>
+
+      <section class="step" data-k="4">
+        <p class="kicker r">The answer</p>
+        <h2 class="r" style="--i:1">All ten, including the seven I would not call.</h2>
+        <p class="r" style="--i:2">A ranker that shows you only its winners is indistinguishable from one that is broken. Below the capacity line are five different refusals, which are five different things, and every row says which one applied.</p>
+        <div class="legend r" style="--i:3"><span class="sw ph"></span><span>hatched blocks land when the extraction pass finishes</span></div>
+        <div class="docket">
+          <div class="row up r"><span class="k">01</span><span class="c"><span class="nm ph">Companyname Industries</span><span class="st">Actionable</span></span><span class="w"><b>Undisputed statutory dues outstanding over six months</b> is filed, <span class="ph">0.00%</span> of revenue, on high confidence evidence.<span class="cite">CARO annexure vii(a), p.<span class="ph">000</span></span></span></div>
+          <div class="row up r"><span class="k">02</span><span class="c"><span class="nm ph">Companyname Cements</span><span class="st">Actionable</span></span><span class="w"><b>Interest on late payment to micro and small suppliers</b> is filed, <span class="ph">0.00%</span> of revenue, and the share bought from small suppliers is rising, so the exposure is growing rather than steady.<span class="cite">MSMED note, p.<span class="ph">000</span></span></span></div>
+          <div class="row up r"><span class="k">03</span><span class="c"><span class="nm ph">Companyname Steel</span><span class="st">Actionable</span></span><span class="w"><b>Interest exposure on disputed GST demands</b> is filed, <span class="ph">0.00%</span> of revenue, on medium confidence evidence.<span class="cite">Contingent liabilities, p.<span class="ph">000</span></span></span></div>
+          <div class="cut" id="cut"><span class="t">capacity line</span><span class="l"></span><span class="t">3 of 10</span></div>
+          <div class="row r"><span class="k">04</span><span class="c"><span class="nm ph">Companyname Papers</span><span class="st">Thin</span></span><span class="w">Findings clear the materiality floor but none clears the lead floor on better than weak evidence. There is something here, and it is not yet a reason to call anyone.</span></div>
+          <div class="row r"><span class="k">05</span><span class="c"><span class="nm ph">Companyname Textiles</span><span class="st">Vetoed</span></span><span class="w">A finding is filed and material, and this company should still not be approached: the long term rating sits below investment grade, so the money to pay for a fix is itself the thing in question.</span></div>
+          <div class="row r"><span class="k">06</span><span class="c"><span class="nm ph">Companyname Chemicals</span><span class="st">Below floor</span></span><span class="w">Hypotheses fired and every one came in below the 0.1% materiality floor. Nothing here is worth an outbound conversation.</span></div>
+          <div class="row r"><span class="k">07</span><span class="c"><span class="nm ph">Companyname Motors</span><span class="st">Clean</span></span><span class="w">No hypothesis fired. All five ran on complete filings and found nothing. Read, not left unread, and there is no way in on this evidence.</span></div>
+          <div class="row r"><span class="k">08</span><span class="c"><span class="nm ph">Companyname Foods</span><span class="st">Unsized</span></span><span class="w">No revenue figure was captured, so nothing can be tested against the materiality floor. Sizing a problem without a denominator is the error this engine exists to avoid.</span></div>
+          <div class="row r"><span class="k">09</span><span class="c"><span class="nm ph">Companyname Infra</span><span class="st">Capture incomplete</span></span><span class="w">No hypothesis fired, and most could not be tested at all for want of the filings they need. An unfinished capture, not a clean company, and the one refusal that is my fault rather than theirs.</span></div>
+          <div class="row r"><span class="k">10</span><span class="c"><span class="nm ph">Companyname Power</span><span class="st">Silence uninformative</span></span><span class="w">No hypothesis fired, and almost nothing is bought from small suppliers, below the floor where that silence means anything. Quiet here is not evidence of discipline.</span></div>
+        </div>
+      </section>
+
+      <section class="step" data-k="5">
+        <p class="kicker r">Next</p>
+        <h2 class="r" style="--i:1">One company at a time.</h2>
+        <p class="r" style="--i:2">The docket answers which companies. The other half is the question someone asks at 9am about a specific name on a specific list.</p>
+        <div class="lookup r" style="--i:3">
+          <div class="bar">
+            <input id="q" type="text" placeholder="Company name, or drop an annual report" aria-label="Company name or annual report">
+            <button type="button" disabled>Read it</button>
+          </div>
+          <p style="margin:0.9rem 0 0;font-size:0.92rem"><span class="soon">Not wired up yet.</span> The parser, the floors and the refusals exist. What is missing is the path from one uploaded PDF to one brief.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="closer">
+    <p class="r">Any tool in this category will write you a confident paragraph about whatever company you type into it. That is exactly why nobody answers those emails.</p>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    Hari Narayanan / AI Product Manager application / Zamp<br>
+    Four interviews recorded November 2026. Corpus of 3,825 annual reports, parsed locally.
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var tog = document.getElementById('tog');
+  function sysDark(){ return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
+  function isDark(){ var s = root.getAttribute('data-theme'); return s === 'dark' || (!s && sysDark()); }
+  function sync(){ tog.textContent = isDark() ? 'light' : 'dark'; }
+  try { var sv = localStorage.getItem('mk-theme'); if (sv) root.setAttribute('data-theme', sv); } catch (e) {}
+  sync();
+  tog.addEventListener('click', function () {
+    var n = isDark() ? 'light' : 'dark';
+    root.setAttribute('data-theme', n);
+    try { localStorage.setItem('mk-theme', n); } catch (e) {}
+    sync();
+  });
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function countTo(el, target, ms){
+    if (reduce) { el.textContent = target.toLocaleString('en-IN'); return; }
+    var t0 = null;
+    function step(t){
+      if (!t0) t0 = t;
+      var p = Math.min((t - t0) / ms, 1), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * e).toLocaleString('en-IN');
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  var qs = Array.prototype.slice.call(document.querySelectorAll('.q'));
+  var ticks = Array.prototype.slice.call(document.querySelectorAll('#ticks i'));
+  var counter = document.getElementById('counter');
+  var current = 0;
+  function setStep(k){
+    if (k === current) return;
+    current = k;
+    qs.forEach(function (p) { p.classList.toggle('on', +p.dataset.k === k); });
+    ticks.forEach(function (t, i) { t.classList.toggle('on', i <= k); });
+    counter.textContent = ('0' + (k + 1)).slice(-2) + ' / 06';
+  }
+
+  var stepIO = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) setStep(+en.target.dataset.k);
+    });
+  }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+  document.querySelectorAll('.step').forEach(function (s) { stepIO.observe(s); });
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      var el = en.target;
+      el.classList.add('in');
+      if (el.id === 'cut') el.classList.add('on');
+      var n = el.querySelector && el.querySelector('[data-count]');
+      if (n && !n.dataset.done) { n.dataset.done = '1'; countTo(n, parseInt(n.dataset.count, 10), 900); }
+      io.unobserve(el);
+    });
+  }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.r, #cut').forEach(function (el) { io.observe(el); });
+
+  var cA = document.getElementById('cA');
+  if (cA) countTo(cA, 3825, 1500);
+
+  var q = document.getElementById('q');
+  if (q) q.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); });
+})();
+</script>
+</body>
+</html>

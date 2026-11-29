@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockups</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400&display=swap">
+<style>
+:root { --bg:#fcfcfa; --ink:#141310; --ink2:#4a4945; --ink3:#8d8c86; --line:#e2e1dc; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0e0e0c; --ink:#f3f2ee; --ink2:#b7b6b0; --ink3:#76756f; --line:#262623; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink2); font-family:"Geist","Inter",sans-serif; font-size:16px; line-height:1.65; }
+.w { max-width:44rem; margin:0 auto; padding:clamp(3rem,9vw,6rem) clamp(18px,5vw,40px); }
+h1 { font-size:clamp(1.8rem,5vw,2.6rem); font-weight:600; letter-spacing:-0.035em; color:var(--ink); margin:0 0 0.6rem; }
+p { max-width:52ch; }
+ul { list-style:none; padding:0; margin:2.5rem 0 0; border-top:1px solid var(--line); }
+li { border-bottom:1px solid var(--line); }
+a.m { display:grid; gap:0.2rem; padding:1.2rem 0; text-decoration:none; color:inherit; }
+@media (min-width:38rem) { a.m { grid-template-columns:3rem 1fr; gap:0 1.3rem; align-items:baseline; } }
+a.m .n { font-family:"Geist Mono",monospace; font-size:0.74rem; color:var(--ink3); }
+a.m b { display:block; font-size:1.1rem; font-weight:600; letter-spacing:-0.02em; color:var(--ink); }
+a.m span { font-size:0.94rem; color:var(--ink2); }
+a.m:hover b { text-decoration:underline; }
+.note { font-family:"Geist Mono",monospace; font-size:0.74rem; color:var(--ink3); margin-top:2rem; line-height:1.8; }
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>Three directions</h1>
+  <p>Same narrative, same chronology, three design aesthetics. Each one scrolls end to end, animates on scroll, and has a dark toggle in the corner. Open each and pick the feel.</p>
+  <ul>
+    <li><a class="m" href="01-signal.html"><span class="n">01</span><span><b>Signal</b><span>Their own grammar. Near white, Geist, electric blue, mono labels, soft cards. Looks like it belongs next to the Zamp hiring page.</span></span></a></li>
+    <li><a class="m" href="02-questions.html"><span class="n">02</span><span><b>Questions</b><span>Monochrome, no accent hue. A question sticks on the left in large type while its evidence scrolls past. Built for a screen recording.</span></span></a></li>
+    <li><a class="m" href="03-warm.html"><span class="n">03</span><span><b>Warm</b><span>Paper and iron oxide, a serif for the statements, a grotesque for the interface. A timeline spine whose dots light as you pass.</span></span></a></li>
+  </ul>
+  <p class="note">All company names, figures and page numbers are hatched placeholders until the extraction pass finishes.</p>
+</div>
+</body>
+</html>
