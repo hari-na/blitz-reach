@@ -462,7 +462,7 @@ REV_LABEL = re.compile(r"revenue\s+from\s+operations", re.I)
 
 def _statement_sightings(
     pages: list[str], path: Path
-) -> tuple[list[tuple[float, str, str, int]], set[int]]:
+) -> tuple[list[tuple[float, str, str, int]], set[int], dict[int, tuple[float, str]]]:
     """Revenue read off a primary statement by row geometry.
 
     A company that never narrates its own results states revenue in one place
@@ -478,19 +478,24 @@ def _statement_sightings(
         and is_statement_page(text)
     ]
     if not candidates:
-        return [], set()
+        return [], set(), {}
 
     import fitz
 
     out: list[tuple[float, str, str, int]] = []
     pages_used: set[int] = set()
+    # A statement states two years side by side. The second column is the prior
+    # year, at the same declared scale, and reading it is free. Without it the
+    # engine cannot see that a company's revenue doubled, which is finance
+    # strain whether or not anything has yet been admitted to go wrong.
+    priors: dict[int, tuple[float, str]] = {}
     with fitz.open(path) as doc:
         for page_no in candidates:
             unit = page_unit(pages[page_no - 1])
             if unit is None:
                 continue
             vals = row_values(
-                doc[page_no - 1].get_text("words"), REV_LABEL, want=1, reject=REV_POISON
+                doc[page_no - 1].get_text("words"), REV_LABEL, want=2, reject=REV_POISON
             )
             if not vals:
                 continue
@@ -502,7 +507,17 @@ def _statement_sightings(
                 continue
             out.append((value, vals[0], unit, page_no))
             pages_used.add(page_no)
-    return out, pages_used
+            if len(vals) > 1:
+                try:
+                    prior = _scaled(vals[1], unit)
+                except ValueError:
+                    continue
+                # A prior year that is not a plausible comparative is dropped
+                # rather than published. Two orders of magnitude apart is a
+                # column that is not what it looks like.
+                if prior > 0 and 0.01 <= prior / value <= 100:
+                    priors[page_no] = (prior, vals[1])
+    return out, pages_used, priors
 
 
 def _extract_revenue(pages: list[str], path: Path | None = None) -> Extracted | Refused:
@@ -524,8 +539,9 @@ def _extract_revenue(pages: list[str], path: Path | None = None) -> Extracted | 
                     continue
 
     statement_pages: set[int] = set()
+    statement_priors: dict[int, tuple[float, str]] = {}
     if path is not None:
-        found, statement_pages = _statement_sightings(pages, path)
+        found, statement_pages, statement_priors = _statement_sightings(pages, path)
         seen.extend(found)
 
     # Table rows are read too, but only ever as corroboration. Letting them win
@@ -622,6 +638,7 @@ def _extract_revenue(pages: list[str], path: Path | None = None) -> Extracted | 
             "anywhere else in the document".format(p=page)
         )
     )
+    prior = statement_priors.get(page)
     return Extracted(
         key="revenue",
         kind="money",
@@ -631,6 +648,8 @@ def _extract_revenue(pages: list[str], path: Path | None = None) -> Extracted | 
         page=page,
         label="Revenue from operations",
         note=note,
+        prior_value=prior[0] if prior else None,
+        prior_as_filed=prior[1] if prior else "",
     )
 
 
