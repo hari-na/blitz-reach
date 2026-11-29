@@ -9,6 +9,7 @@ Run: python -m pytest tests -q   (or: python tests/test_judgment.py)
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -655,6 +656,64 @@ def test_an_entity_count_does_not_clear_a_busy_close() -> None:
     c02 = next(c for c in full.contexts if c.context_id == "C02")
     assert "not the way in" not in c02.bearing, c02.bearing
     assert "C03" in c02.bearing
+
+
+REV = re.compile(r"revenue\s+from\s+operations", re.I)
+
+
+def _words(row: str, y: float = 100.0) -> list[tuple]:
+    """Fake a row of PyMuPDF words: (x0, y0, x1, y1, text, block, line, word)."""
+    out: list[tuple] = []
+    x = 0.0
+    for tok in row.split():
+        width = len(tok) * 5.0
+        out.append((x, y, x + width, y + 9.0, tok, 0, 0, len(out)))
+        x += width + 5.0
+    return out
+
+
+def test_row_values_takes_the_current_year_and_drops_the_note_reference() -> None:
+    """A statement row is label, note number, this year, last year.
+
+    Anlon Technology Solutions is why this matters. Its prose states both years,
+    so the inline reader found "Rs. 5,023.30 Lakhs" in a comparative sentence
+    and reported last year's revenue as this year's. The row reads 10,591.69
+    first because that is the column the label sits against.
+    """
+    from grounds.extract import row_values
+
+    got = row_values(_words("Revenue from operations 18 10,591.69 5,023.30"), REV, want=2)
+    assert got == ["10591.69", "5023.30"], got
+
+
+def test_row_values_keeps_a_small_number_that_is_the_only_one() -> None:
+    """The note-reference rule must not eat a genuine value."""
+    from grounds.extract import row_values
+
+    assert row_values(_words("Revenue from operations 26"), REV, want=1) == ["26"]
+
+
+def test_row_values_refuses_a_label_matched_inside_a_ratio_formula() -> None:
+    """India Cements prints the words inside a ratio, where the value is 9.40.
+
+    Reading that row would make a company with 4,484 crore of revenue look like
+    it earned nine. A row label sits at the left edge of its row, so anything
+    with real text in front of it is not one.
+    """
+    from grounds.extract import row_values
+
+    row = _words("Debtors Turnover (Times) Revenue from Operations / Average Trade 9.40 5.83")
+    assert row_values(row, REV, want=1) == []
+
+
+def test_statement_page_needs_both_a_total_and_a_tax_line() -> None:
+    """Many pages mention a total income. A set of accounts also runs down to tax."""
+    from grounds.extract import is_statement_page
+
+    assert is_statement_page("Total income 1,000\nProfit before tax 90")
+    assert is_statement_page("Total revenue 1,000\nProfit/(loss) before tax 90")
+    assert not is_statement_page("Total income from the segment was 1,000")
+    assert not is_statement_page("Profit before tax grew over the year")
 
 
 if __name__ == "__main__":

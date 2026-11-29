@@ -132,6 +132,116 @@ def values_after(lines: list[str], index: int, want: int, lookahead: int = 14) -
 
 
 # --------------------------------------------------------------------------
+# geometric row reading
+#
+# `values_after` reads a table the way the text stream presents it: a label
+# line, then the next few numeric lines. That is why a table figure was never
+# allowed to win. It has no idea whether a number it found is even on the same
+# visual line as the label, so it matched every small table that mentioned
+# revenue and read India Cements as 445,386 lakh.
+#
+# PyMuPDF hands out a bounding box per word, which is the information that was
+# missing. A number sitting on the same horizontal band as the label, to the
+# right of it, is in that row by construction rather than by proximity in a
+# flattened stream. That is strong enough to let a statement figure stand as a
+# sighting in its own right, which matters because a company with no narrative
+# prose about its own results states revenue in exactly one place: the profit
+# and loss statement.
+
+
+def _rows_from_words(words: list[tuple]) -> list[list[tuple]]:
+    """Group words into visual rows by vertical centre, each ordered left to right."""
+    if not words:
+        return []
+    heights = sorted(w[3] - w[1] for w in words)
+    median_h = heights[len(heights) // 2] or 8.0
+    tol = median_h * 0.6
+
+    rows: list[list[tuple]] = []
+    anchors: list[float] = []
+    for w in sorted(words, key=lambda w: ((w[1] + w[3]) / 2, w[0])):
+        centre = (w[1] + w[3]) / 2
+        if rows and abs(centre - anchors[-1]) <= tol:
+            rows[-1].append(w)
+        else:
+            rows.append([w])
+            anchors.append(centre)
+    return [sorted(r, key=lambda w: w[0]) for r in rows]
+
+
+def _row_text(ws: list[tuple]) -> tuple[str, list[int]]:
+    """The row as one string, plus the offset at which each word starts."""
+    offsets: list[int] = []
+    pos = 0
+    for w in ws:
+        offsets.append(pos)
+        pos += len(w[4]) + 1
+    return " ".join(w[4] for w in ws), offsets
+
+
+def row_values(
+    words: list[tuple],
+    label: re.Pattern[str],
+    want: int = 2,
+    reject: re.Pattern[str] | None = None,
+) -> list[str]:
+    """Numeric tokens lying in the same row as `label`, to the right of it.
+
+    A bare integer under 100 immediately after the label is dropped: in a set of
+    accounts that column is the note reference, not a value. It is only dropped
+    when something else follows, so a genuine value of 26 is still read when it
+    is the only number in the row.
+    """
+    for ws in _rows_from_words(words):
+        text, offsets = _row_text(ws)
+        m = label.search(text)
+        if m is None:
+            continue
+        if reject is not None and reject.search(text):
+            continue
+        if not LEAD_OK.match(text[: m.start()]):
+            continue
+        last = 0
+        for i, off in enumerate(offsets):
+            if off < m.end():
+                last = i
+        tokens: list[str] = []
+        for w in ws[last + 1 :]:
+            tok = w[4].strip()
+            if NIL.match(tok):
+                tokens.append("0")
+                continue
+            hit = NUMERIC.match(tok)
+            if hit:
+                tokens.append(_clean(hit.group(1)))
+        if tokens and len(tokens) > 1:
+            first = tokens[0]
+            if first.isdigit() and len(first) <= 2:
+                tokens = tokens[1:]  # note reference column
+        if tokens:
+            return tokens[:want]
+    return []
+
+
+# A row label starts at the left edge of its row, give or take a note letter or
+# a roman numeral. Without this the label is matched inside a ratio formula:
+# India Cements prints "Debtors Turnover (Times) Revenue from Operations /
+# Average Trade 9.40", and reading that row gives a revenue of 9.40 crore.
+LEAD_OK = re.compile(r"^(?:[IVXivx]{1,4}|\(?[a-z0-9]{1,3}\)?)?[.)]?\s*$")
+
+
+# A page carrying one of the primary statements, rather than a summary table or
+# a segment note that happens to mention revenue. Both halves are required:
+# plenty of pages state a total income, and far fewer also run down to tax.
+PNL_TOTAL = re.compile(r"total\s+(?:income|revenue)", re.I)
+PNL_TAX = re.compile(r"profit\s*(?:/?\s*\(?\s*loss\s*\)?)?\s+before\s+tax", re.I)
+
+
+def is_statement_page(text: str) -> bool:
+    return bool(PNL_TOTAL.search(text) and PNL_TAX.search(text))
+
+
+# --------------------------------------------------------------------------
 # field definitions
 
 
@@ -347,7 +457,55 @@ def _canonical_unit(raw: str) -> str:
     return ABBREVIATIONS.get(raw.strip().lower(), raw.strip().lower().rstrip("s"))
 
 
-def _extract_revenue(pages: list[str]) -> Extracted | Refused:
+REV_LABEL = re.compile(r"revenue\s+from\s+operations", re.I)
+
+
+def _statement_sightings(
+    pages: list[str], path: Path
+) -> tuple[list[tuple[float, str, str, int]], set[int]]:
+    """Revenue read off a primary statement by row geometry.
+
+    A company that never narrates its own results states revenue in one place
+    only, and before this it was unreachable: an inline sighting needs the scale
+    beside the number, and a statement states the scale once in the column
+    heading. Reading the row by coordinate recovers it without guessing.
+    """
+    candidates = [
+        page_no
+        for page_no, text in enumerate(pages, start=1)
+        if REV_LABEL.search(text)
+        and (page_unit(text) or "") in UNIT_MULT
+        and is_statement_page(text)
+    ]
+    if not candidates:
+        return [], set()
+
+    import fitz
+
+    out: list[tuple[float, str, str, int]] = []
+    pages_used: set[int] = set()
+    with fitz.open(path) as doc:
+        for page_no in candidates:
+            unit = page_unit(pages[page_no - 1])
+            if unit is None:
+                continue
+            vals = row_values(
+                doc[page_no - 1].get_text("words"), REV_LABEL, want=1, reject=REV_POISON
+            )
+            if not vals:
+                continue
+            try:
+                value = _scaled(vals[0], unit)
+            except ValueError:
+                continue
+            if value <= 0:
+                continue
+            out.append((value, vals[0], unit, page_no))
+            pages_used.add(page_no)
+    return out, pages_used
+
+
+def _extract_revenue(pages: list[str], path: Path | None = None) -> Extracted | Refused:
     seen: list[tuple[float, str, str, int]] = []  # value, printed, unit, page
     for page_no, text in enumerate(pages, start=1):
         flat = " ".join(text.split())
@@ -364,6 +522,11 @@ def _extract_revenue(pages: list[str]) -> Extracted | Refused:
                     seen.append((_scaled(printed, unit), printed, unit, page_no))
                 except ValueError:
                     continue
+
+    statement_pages: set[int] = set()
+    if path is not None:
+        found, statement_pages = _statement_sightings(pages, path)
+        seen.extend(found)
 
     # Table rows are read too, but only ever as corroboration. Letting them win
     # outright was tried and was a disaster: they match every small table that
@@ -397,7 +560,11 @@ def _extract_revenue(pages: list[str]) -> Extracted | Refused:
                 continue
 
     if not seen:
-        return Refused("revenue", "no revenue figure is stated with a scale beside it")
+        return Refused(
+            "revenue",
+            "no revenue figure is stated with a scale beside it, and no row on a "
+            "primary statement could be read either",
+        )
 
     groups: list[list[tuple[float, str, str, int]]] = []
     for item in sorted(seen, key=lambda x: x[0]):
@@ -436,11 +603,18 @@ def _extract_revenue(pages: list[str]) -> Extracted | Refused:
     value, printed, unit, page = max(
         best, key=lambda x: len(x[1].split(".")[1]) if "." in x[1] else 0
     )
+    from_statement = sorted(statement_pages & set(pages_seen))
+    where = (
+        ", read off the statement row on page {p}".format(p=from_statement[0])
+        if from_statement
+        else ""
+    )
     note = (
-        "Revenue from operations, stated {n} times and agreeing, on page{s} {p}".format(
+        "Revenue from operations, stated {n} times and agreeing, on page{s} {p}{w}".format(
             n=len(best),
             s="" if len(pages_seen) == 1 else "s",
             p=", ".join(str(x) for x in pages_seen[:4]),
+            w=where,
         )
         if len(best) > 1
         else (
@@ -651,7 +825,7 @@ def extract(path: Path, company: str = "", fiscal_year: str = "") -> Draft:
         got2 = _extract_inline_field(ispec, pages)
         (draft.found if isinstance(got2, Extracted) else draft.refused).append(got2)  # type: ignore[arg-type]
 
-    rev = _extract_revenue(pages)
+    rev = _extract_revenue(pages, path)
     (draft.found if isinstance(rev, Extracted) else draft.refused).append(rev)  # type: ignore[arg-type]
 
     caro = _extract_caro_zero(pages)
