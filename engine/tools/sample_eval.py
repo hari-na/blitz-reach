@@ -20,9 +20,11 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import os
 import re
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -53,12 +55,44 @@ def legibility(path: Path) -> dict[str, int]:
     return {"revenue_pages": pages, "revenue_pages_with_unit": declared}
 
 
+def one_report(task: tuple[str, str, str]) -> dict:
+    """Everything recorded about a single report. Must stay pure: it runs in a worker."""
+    stem, pdf_dir, label = task
+    path = Path(pdf_dir) / (stem + ".pdf")
+    row: dict = {"slug": stem, "label": label}
+    if not path.exists():
+        row["error"] = "file absent"
+        return row
+
+    row["bytes"] = path.stat().st_size
+    try:
+        d = extract(path)
+    except Exception as exc:
+        row["error"] = "extract raised: {t}".format(t=type(exc).__name__)
+        return row
+
+    row["pages"] = d.pages
+    row["fiscal_year"] = d.fiscal_year
+    row["found"] = {e.key: e.value for e in d.found}
+    row["found_unit"] = {e.key: e.filed_unit for e in d.found}
+    row["found_page"] = {e.key: e.page for e in d.found}
+    row["refused"] = {r.key: r.reason for r in d.refused}
+    row.update(legibility(path))
+    return row
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("list_file", help="one report filename or slug per line")
     ap.add_argument("--pdf-dir", default="../corpus/pdfs")
     ap.add_argument("--out", default="")
     ap.add_argument("--label", default="", help="recorded in each row, e.g. 'local'")
+    ap.add_argument(
+        "--workers",
+        type=int,
+        default=0,
+        help="parallel processes; 0 means one per CPU, 1 means in-process",
+    )
     args = ap.parse_args(argv)
 
     try:
@@ -73,39 +107,28 @@ def main(argv: list[str] | None = None) -> int:
     ]
     out_path = Path(args.out) if args.out else Path(args.list_file).with_suffix(".eval.jsonl")
 
-    rows: list[dict] = []
-    present = collections.Counter()
-    missing_file = 0
+    stems = [n[:-4] if n.endswith(".pdf") else n for n in names]
+    # Largest first, so one enormous report cannot leave every worker but one
+    # idle at the end of the run.
+    sizes = {s: (pdf_dir / (s + ".pdf")).stat().st_size
+             if (pdf_dir / (s + ".pdf")).exists() else 0 for s in stems}
+    stems.sort(key=lambda s: -sizes[s])
+    tasks = [(s, str(pdf_dir), args.label) for s in stems]
+
+    workers = args.workers or (os.cpu_count() or 1)
     t0 = time.monotonic()
+    if workers == 1:
+        rows = [one_report(t) for t in tasks]
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            rows = list(ex.map(one_report, tasks, chunksize=1))
+    rows.sort(key=lambda r: r["slug"])
 
-    for name in names:
-        stem = name[:-4] if name.endswith(".pdf") else name
-        path = pdf_dir / (stem + ".pdf")
-        row: dict = {"slug": stem, "label": args.label}
-        if not path.exists():
-            row["error"] = "file absent"
-            missing_file += 1
-            rows.append(row)
-            continue
-
-        row["bytes"] = path.stat().st_size
-        try:
-            d = extract(path)
-        except Exception as exc:
-            row["error"] = "extract raised: {t}".format(t=type(exc).__name__)
-            rows.append(row)
-            continue
-
-        row["pages"] = d.pages
-        row["fiscal_year"] = d.fiscal_year
-        row["found"] = {e.key: e.value for e in d.found}
-        row["found_unit"] = {e.key: e.filed_unit for e in d.found}
-        row["found_page"] = {e.key: e.page for e in d.found}
-        row["refused"] = {r.key: r.reason for r in d.refused}
-        row.update(legibility(path))
-        for k in row["found"]:
+    present = collections.Counter()
+    missing_file = sum(1 for r in rows if r.get("error") == "file absent")
+    for row in rows:
+        for k in row.get("found", {}):
             present[k] += 1
-        rows.append(row)
 
     with out_path.open("w", encoding="utf-8") as fh:
         for row in rows:

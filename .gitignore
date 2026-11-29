@@ -18,3 +18,8 @@ corpus/discover-status.json
 corpus/manifest-test.csv
 corpus/logs/
 corpus/*.out
+corpus/drafts-80/
+corpus/drafts/
+corpus/all-pdfs.txt
+corpus/eval-corpus.out
+corpus/eval-par.jsonl
