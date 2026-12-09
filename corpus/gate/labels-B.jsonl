@@ -1,0 +1,43 @@
+{"id": "B-akshar-spintex", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-shree-tirupati-balajee-fibc", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-kalpa-commercial", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-true-colors", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-shree-bhavya-fabrics", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-rajputana-industries", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-haria-apparels", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-net-pix-shorts-digital-media", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-hiliks-technologies", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-icon-facilitators", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-imec-services", "change": false, "fault": "neither", "kind": "natural_right", "note": "page also calls the same figure total income; reading still matches"}
+{"id": "B-tata-motors-dvr", "exclude": true, "note": "prose rounds to 73,303, the table prints 73,303.08, and the page carries standalone and consolidated side by side; a reviewer could go either way"}
+{"id": "B-stovec-industries", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-wallfort-financial-services", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-sarthak-metals", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-pondy-oxides-and-chemicals", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-aditya-birla-money", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-shelter-pharma", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-honda-india-power-products", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-shanti-gold-international", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-uttam-sugar-mills", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-alfavision-overseas-india", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-abram-food", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-vms-industries", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-windlas-biotech", "change": true, "fault": "our_reading", "kind": "natural_wrong", "note": "five-year table printed oldest first; 4,659 is FY22, the current year is 9,041"}
+{"id": "B-valson-industries", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-citadel-realty-and-developers", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-sunrise-industrial-traders", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-viram-suvarn", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-bindal-exports", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-tara-chand-infralogistic-solutions", "change": true, "fault": "our_reading", "kind": "natural_wrong", "note": "three-year table printed oldest first; 172.0 is FY24, the current year is 284.8"}
+{"id": "B-shalimar-wires-industries", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-falcon-technoprojects-india", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-wanbury", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-amrapali-industries", "change": false, "fault": "neither", "kind": "natural_right", "note": "prose has the direction garbled; table and reading agree"}
+{"id": "B-avana-electrosystems", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-ajc-jewel-manufacturers", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-loyal-equipments", "change": false, "fault": "neither", "kind": "natural_right", "note": "prior-year figure is misprinted in the table; current year agrees"}
+{"id": "B-vrl-logistics", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-aditya-ispat", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-wakefit-innovations", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-rishiroop", "change": false, "fault": "neither", "kind": "natural_right"}
+{"id": "B-sayaji-hotels-indore", "change": false, "fault": "neither", "kind": "natural_right"}
