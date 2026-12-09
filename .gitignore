@@ -27,3 +27,6 @@ corpus/eval-par.jsonl
 # gate: gathered stock is rebuilt from the PDFs; cases, sheets, labels and answers are kept
 corpus/gate/raw-*.jsonl
 corpus/gate-build.out
+
+# ContractNLI (Koreeda and Manning 2021, CC BY 4.0): fetched from stanfordnlp.github.io/contract-nli, not kept in git
+corpus/contract-nli/raw/
