@@ -1,0 +1,10 @@
+{
+ "question": "review_would_change_outcome",
+ "a": 3.871321434440428,
+ "b": 4.682785606324686,
+ "fitted_on": {
+  "split": "dev",
+  "cases": 114,
+  "reports": 57
+ }
+}

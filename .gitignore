@@ -23,3 +23,7 @@ corpus/drafts/
 corpus/all-pdfs.txt
 corpus/eval-corpus.out
 corpus/eval-par.jsonl
+
+# gate: gathered stock is rebuilt from the PDFs; cases, sheets, labels and answers are kept
+corpus/gate/raw-*.jsonl
+corpus/gate-build.out
