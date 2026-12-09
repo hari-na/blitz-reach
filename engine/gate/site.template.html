@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One Dial</title>
+<meta name="claude:search" content="A product pitch page with a live demo. It proposes a trust layer for AI agents that do back-office work: a checker scores how likely each piece of work is wrong, and a dial sets how sure the AI must be to act alone. The reader moves the dial over about seven thousand real contract decisions and sees how much work goes through and how much of it is wrong. Editorial styling with warm paper, serif type, one clay accent and a light or dark toggle. Also called a job application pitch, a calibration demo, or a selective automation explainer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
+<style>
+/* Layout: one reading column in the manner of a magazine feature. The live dial is the single piece that breaks out wider. */
+:root {
+  --paper: #F5F1E8; --raised: #FBF8F1; --ink: #211D18; --ink-2: #5A5248; --ink-3: #8C8377; --rule: #DDD5C6;
+  --accent: #A8502A; --alone: #2F6DB5; --wrong: #B3261E; --person: #E9E2D3;
+  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --body: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #15130F; --raised: #1D1A15; --ink: #EFE9DD; --ink-2: #B8AFA2; --ink-3: #81796D; --rule: #343029;
+    --accent: #E08A5F; --alone: #4F8FD6; --wrong: #E0604F; --person: #2A2620; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #15130F; --raised: #1D1A15; --ink: #EFE9DD; --ink-2: #B8AFA2; --ink-3: #81796D; --rule: #343029;
+  --accent: #E08A5F; --alone: #4F8FD6; --wrong: #E0604F; --person: #2A2620; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 19px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+.col { max-width: 41rem; margin: 0 auto; padding: 0 max(18px, env(safe-area-inset-right, 0px)) 0 max(18px, env(safe-area-inset-left, 0px)); }
+.wide { max-width: 58rem; margin: 0 auto; padding: 0 max(18px, env(safe-area-inset-right, 0px)) 0 max(18px, env(safe-area-inset-left, 0px)); }
+header.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 1.4rem; padding-bottom: 1.4rem; }
+.mark { font-family: var(--display); font-weight: 600; font-size: 1.05rem; letter-spacing: -0.01em; }
+.toggle { font-family: var(--ui); font-size: 0.72rem; color: var(--ink-2); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 0.32rem 0.85rem; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.eyebrow { font-family: var(--ui); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.11em; text-transform: uppercase; color: var(--accent); margin: 0 0 1rem; }
+.hero { padding-top: 3.2rem; padding-bottom: 3rem; border-bottom: 1px solid var(--rule); }
+h1 { font-family: var(--display); font-weight: 600; font-size: clamp(2.5rem, 8.5vw, 4.3rem); line-height: 1.02; letter-spacing: -0.03em; margin: 0 0 1.4rem; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent); }
+.lede { font-size: clamp(1.15rem, 3.2vw, 1.4rem); line-height: 1.5; color: var(--ink-2); margin: 0; max-width: 34rem; }
+section.col, section.wide { padding-top: 3.6rem; }
+h2 { font-family: var(--display); font-weight: 600; font-size: clamp(1.6rem, 5vw, 2.15rem); line-height: 1.14; letter-spacing: -0.02em; margin: 0 0 1.1rem; text-wrap: balance; }
+p { margin: 0 0 1.1rem; }
+strong { font-weight: 600; }
+a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.dropcap::first-letter { font-family: var(--display); font-weight: 600; float: left; font-size: 3.3em; line-height: 0.8; padding: 0.07em 0.05em 0 0; color: var(--accent); }
+.note { font-family: var(--ui); font-size: 0.74rem; line-height: 1.5; color: var(--ink-3); }
+
+/* the hundred invoices */
+.hundred { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 1.6rem; align-items: center; margin: 1.8rem 0 0.4rem; }
+.cells { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.cells i { aspect-ratio: 1; border-radius: 2px; background: var(--alone); }
+.cells i.p { background: none; border: 1.5px solid var(--ink-3); }
+.key { display: grid; gap: 0.9rem; font-family: var(--ui); font-size: 0.86rem; line-height: 1.45; color: var(--ink-2); }
+.key b { display: block; font-family: var(--display); font-weight: 600; font-size: 1.5rem; line-height: 1.1; color: var(--ink); }
+.key span i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 0.45rem; background: var(--alone); vertical-align: -1px; }
+.key span i.p { background: none; border: 1.5px solid var(--ink-3); }
+
+/* three steps */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 1.8rem 0 0.6rem; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
+.steps div { padding: 1.1rem 1.1rem 1.2rem 0; }
+.steps div + div { padding-left: 1.1rem; border-left: 1px solid var(--rule); }
+.steps b { display: block; font-family: var(--ui); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 0.5rem; }
+.steps p { margin: 0; font-size: 1rem; line-height: 1.45; }
+
+/* the dial */
+.dial { background: var(--raised); border: 1px solid var(--rule); border-top: 2px solid var(--ink); margin-top: 1.8rem; padding: 1.5rem clamp(1rem, 3vw, 1.8rem) 1.3rem; font-family: var(--ui); }
+.modes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.modes button { font: inherit; font-size: 0.8rem; color: var(--ink-2); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 0.45rem 0.95rem; cursor: pointer; }
+.modes button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.modes .lab { font-size: 0.7rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3); align-self: center; margin-right: 0.3rem; }
+.modes + .modes { margin-top: 0.6rem; }
+.slide { margin: 1.5rem 0 0.4rem; }
+.slide label { display: block; font-family: var(--display); font-weight: 600; font-size: clamp(1.15rem, 3.4vw, 1.5rem); line-height: 1.25; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 0.8rem; }
+.slide label output { color: var(--accent); font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; accent-color: var(--accent); height: 1.6rem; margin: 0; }
+.ends { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--ink-3); }
+.band { display: flex; height: 44px; margin: 1.4rem 0 0.7rem; gap: 2px; }
+.band div { height: 100%; transition: flex-basis 0.25s ease; min-width: 0; }
+.band .a { background: var(--alone); border-radius: 3px 0 0 3px; }
+.band .w { background: var(--wrong); }
+.band .p { background: var(--person); border-radius: 0 3px 3px 0; flex: 1 1 0; }
+.reads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.reads div { min-width: 0; }
+.reads span { display: block; font-size: 0.74rem; color: var(--ink-2); }
+.reads span i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 0.4rem; vertical-align: -1px; }
+.reads b { display: block; font-family: var(--display); font-weight: 600; font-size: clamp(1.5rem, 5.5vw, 2.3rem); line-height: 1.1; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.reads small { display: block; font-size: 0.74rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.verdict { margin: 1.2rem 0 0; padding: 0.8rem 0.95rem; border-left: 3px solid var(--accent); background: var(--paper); font-size: 0.88rem; line-height: 1.5; color: var(--ink); }
+.verdict b { font-weight: 600; }
+.scroll { overflow-x: auto; }
+.dial details { margin-top: 1.3rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+.dial summary { cursor: pointer; font-size: 0.84rem; font-weight: 600; color: var(--ink); }
+table { border-collapse: collapse; width: 100%; font-family: var(--ui); font-size: 0.8rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 0.5rem 0.5rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+th { font-size: 0.68rem; font-weight: 600; color: var(--ink-3); letter-spacing: 0.04em; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+td.q { min-width: 13rem; color: var(--ink); }
+td.off { color: var(--ink-3); }
+.mini { display: inline-block; width: 64px; height: 6px; background: var(--person); border-radius: 3px; overflow: hidden; vertical-align: middle; margin-right: 0.5rem; }
+.mini i { display: block; height: 100%; background: var(--alone); transition: width 0.25s ease; }
+.chip { display: inline-block; font-size: 0.66rem; font-weight: 600; color: var(--wrong); border: 1px solid var(--wrong); border-radius: 999px; padding: 0.05rem 0.45rem; margin-left: 0.4rem; white-space: nowrap; }
+
+/* evidence */
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 1.6rem 0 0.4rem; border-top: 1px solid var(--ink); }
+.facts div { padding: 1rem 1rem 1.1rem 0; border-bottom: 1px solid var(--rule); }
+.facts div:nth-child(even) { padding-left: 1.2rem; border-left: 1px solid var(--rule); }
+.facts b { display: block; font-family: var(--display); font-weight: 600; font-size: clamp(1.7rem, 6vw, 2.5rem); line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.facts span { display: block; font-family: var(--ui); font-size: 0.78rem; line-height: 1.45; color: var(--ink-2); margin-top: 0.4rem; }
+.plain td, .plain th { font-size: 0.84rem; padding: 0.6rem 0.6rem; }
+.plain td.bad { color: var(--wrong); font-weight: 600; }
+ol.year { list-style: none; margin: 1.6rem 0 0; padding: 0; counter-reset: y; border-top: 1px solid var(--ink); }
+ol.year li { counter-increment: y; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0.4rem; padding: 1.1rem 0; border-bottom: 1px solid var(--rule); }
+ol.year li::before { content: counter(y); font-family: var(--display); font-weight: 600; font-size: 2rem; line-height: 1; color: var(--accent); }
+ol.year b { display: block; font-weight: 600; }
+ul.plainlist { margin: 0 0 1.1rem; padding-left: 1.1rem; }
+ul.plainlist li { margin-bottom: 0.55rem; }
+.close { font-family: var(--display); font-weight: 600; font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.2; letter-spacing: -0.02em; margin: 2.4rem 0 0; text-wrap: balance; }
+footer.col { margin-top: 4rem; padding-top: 1.3rem; padding-bottom: 4rem; border-top: 1px solid var(--rule); font-family: var(--ui); font-size: 0.76rem; line-height: 1.6; color: var(--ink-3); }
+@media (max-width: 640px) {
+  body { font-size: 18px; }
+  .hundred { grid-template-columns: 1fr; }
+  .cells { max-width: 15rem; }
+  .steps { grid-template-columns: 1fr; }
+  .steps div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
+  .reads { grid-template-columns: 1fr; gap: 0.7rem; }
+  .facts { grid-template-columns: 1fr; }
+  .facts div:nth-child(even) { padding-left: 0; border-left: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero > * { animation: rise 0.6s ease both; }
+  .hero > *:nth-child(2) { animation-delay: 0.08s; } .hero > *:nth-child(3) { animation-delay: 0.16s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) { .band div, .mini i { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top wide">
+  <span class="mark">One Dial</span>
+  <button class="toggle" id="theme" type="button">Dark</button>
+</header>
+
+<div class="col hero">
+  <p class="eyebrow">Hari Narayanan, for the AI Product Manager role at Zamp</p>
+  <h1>Your AI does the work. <em>How much of it is right?</em></h1>
+  <p class="lede">Zamp's agents can run a whole back-office job. This is a layer on top that says how much to trust each piece of that work, and shows that its word is good.</p>
+</div>
+
+<section class="col">
+  <h2>The part the number does not show</h2>
+  <p class="dropcap">Zamp's homepage says it cut Instacart's invoice approval time from two weeks to two days and automated 80% of the manual work. I believe it. Think of the AI as a new employee. Out of 100 invoices it handles 80 alone and passes 20 to a person.</p>
+  <div class="hundred" role="img" aria-label="One hundred squares. Eighty are filled: handled alone. Twenty are outlined: sent to a person.">
+    <div class="cells" id="cells"></div>
+    <div class="key">
+      <span><b>80</b><i></i>handled alone. Nobody looks at these.</span>
+      <span><b>20</b><i class="p"></i>sent to a person.</span>
+    </div>
+  </div>
+  <p class="note">An illustration of the 80% figure, not data.</p>
+  <p>That works if it passes on the right 20, and if the 80 it did alone are correct. But all 80 look the same when they come out. If five are wrong, nobody finds out until money has gone to the wrong place. So a careful customer has two choices: check everything again, or hope.</p>
+</section>
+
+<section class="col">
+  <h2>A second opinion on every piece of work</h2>
+  <p>The AI that does the work should not be the one that grades it. I added a small, separate checker whose only job is to look at each finished piece and say how likely it is to be wrong.</p>
+  <div class="steps">
+    <div><b>First</b><p>Zamp's AI does the work, as it does today.</p></div>
+    <div><b>Then</b><p>The checker scores each piece: a 3% chance this is wrong, or a 60% chance.</p></div>
+    <div><b>Then</b><p>The customer sets one dial. Sure enough, it goes through. Otherwise a person looks.</p></div>
+  </div>
+  <p>A checker is only useful if its word is good. So most of my time went into testing that, and the test is below for you to run yourself.</p>
+</section>
+
+<section class="wide">
+  <div class="col" style="padding:0">
+    <h2>Move the dial</h2>
+    <p>These are {{TOTAL}} real decisions about {{CONTRACTS}} real confidentiality agreements. Each one asks whether a contract says a particular thing, and each has an answer from a legal annotator. The checker had never seen any of them.</p>
+  </div>
+  <div class="dial" id="dial">
+    <div class="modes" role="group" aria-label="How the cutoff is chosen">
+      <span class="lab">Cutoff</span>
+      <button type="button" data-mode="manual" aria-pressed="true">I will set it</button>
+      <button type="button" data-promise="0.02" aria-pressed="false">Promise at most 2% wrong</button>
+      <button type="button" data-promise="0.05" aria-pressed="false">At most 5%</button>
+      <button type="button" data-promise="0.1" aria-pressed="false">At most 10%</button>
+    </div>
+    <div class="modes" id="kinds" role="group" aria-label="One cutoff or one per question" hidden>
+      <span class="lab">Using</span>
+      <button type="button" data-kind="per-question" aria-pressed="true">A cutoff for each kind of question</button>
+      <button type="button" data-kind="global" aria-pressed="false">One cutoff for everything</button>
+    </div>
+    <div class="slide" id="slide">
+      <label for="cut">The AI acts alone when the checker is at least <output id="cutv">90%</output> sure.</label>
+      <input type="range" id="cut" min="40" max="99" step="1" value="90">
+      <div class="ends"><span>40%: lets almost everything through</span><span>99%: lets almost nothing through</span></div>
+    </div>
+    <div class="band" aria-hidden="true"><div class="a" id="ba"></div><div class="w" id="bw"></div><div class="p"></div></div>
+    <div class="reads">
+      <div><span><i style="background:var(--alone)"></i>Handled alone, correct</span><b id="ra">0</b><small id="rap"></small></div>
+      <div><span><i style="background:var(--wrong)"></i>Handled alone, wrong</span><b id="rw">0</b><small id="rwp"></small></div>
+      <div><span><i style="background:var(--person);border:1px solid var(--ink-3)"></i>Sent to a person</span><b id="rp">0</b><small id="rpp"></small></div>
+    </div>
+    <p class="verdict" id="verdict"></p>
+    <details open>
+      <summary>The same, for each of the 17 questions</summary>
+      <div class="scroll"><table>
+        <thead><tr><th>Does the contract say that...</th><th>Acts alone when</th><th>Handled alone</th><th>Of those, wrong</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </details>
+  </div>
+</section>
+
+<section class="col">
+  <h2>Does its word hold?</h2>
+  <p>My first version failed. On a small practice set it saw one mistake in 133 confident answers, promised at most 1% wrong, and then delivered {{OLD_TEST_1}} on new contracts. It had made a promise on too little evidence, and one kind of question was producing almost half the mistakes.</p>
+  <p>So I changed the rule. The dial may only promise what its track record supports, counting the worst case and not the average. If the record on a kind of question is too thin, the AI does not get to answer that kind alone. I wrote the new rules down, locked them, and only then ran them on the {{CONTRACTS}} contracts above.</p>
+  <div class="scroll"><table class="plain">
+    <thead><tr><th>Rule</th><th>Promised</th><th>Handled alone</th><th>Wrong</th></tr></thead>
+    <tbody>
+      <tr><td>First version, no safety margin</td><td>at most 1%</td><td>{{OLD_TRAIN_1_AUTO}}</td><td class="bad">{{OLD_TRAIN_1}}</td></tr>
+      <tr><td>First version, no safety margin</td><td>at most 2%</td><td>{{OLD_TRAIN_2_AUTO}}</td><td class="bad">{{OLD_TRAIN_2}}</td></tr>
+      <tr><td>New rule, a cutoff per question</td><td>at most 2%</td><td>{{PQ2_AUTO}}</td><td>{{PQ2_ERR}}</td></tr>
+      <tr><td>New rule, a cutoff per question</td><td>at most 5%</td><td>{{PQ5_AUTO}}</td><td>{{PQ5_ERR}}</td></tr>
+      <tr><td>New rule, one cutoff for everything</td><td>at most 5%</td><td>{{G5_AUTO}}</td><td>{{G5_ERR}}</td></tr>
+      <tr><td>New rule, one cutoff for everything</td><td>at most 10%</td><td>{{G10_AUTO}}</td><td>{{G10_ERR}}</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:1.1rem">Every promise the new rule made, it kept: {{KEPT}} out of {{KEPT_OF}}. The first version broke two of three again.</p>
+</section>
+
+<section class="col">
+  <h2>What I tested</h2>
+  <div class="facts">
+    <div><b>{{ANSWERS}}</b><span>answers checked against a known right answer, across Indian annual reports and confidentiality agreements.</span></div>
+    <div><b>98 in 100</b><span>times the checker picks out the wrong reading when shown one right and one wrong, on revenue figures read from annual reports.</span></div>
+    <div><b>4</b><span>mistakes it found in my own answer key. I had the wrong year for four companies and it said so.</span></div>
+    <div><b>0</b><span>training. A free, open model, used as shipped, on one consumer graphics card.</span></div>
+  </div>
+  <p style="margin-top:1.4rem">One finding surprised me. Out of the box the checker ranked answers almost perfectly, yet its confidence could not be taken at face value: on one task it said 35% when the truth was 88%. A small sample of known answers fixed that. The lesson is that the model alone is not the product. The measuring is.</p>
+  <p><a href="results.html">Full results, charts and method</a></p>
+</section>
+
+<section class="col">
+  <h2>What I got wrong, and what this does not show</h2>
+  <ul class="plainlist">
+    <li><strong>I have not tested invoices.</strong> Real ones are private. Everything here is annual reports and contracts, because their right answers are public.</li>
+    <li><strong>I predicted a cutoff per question would let more work through.</strong> It does not. One cutoff for everything lets more through at 5% and 10%. What a cutoff per question buys is a strict promise, and no single kind of question quietly going over.</li>
+    <li><strong>The new rule is cautious.</strong> It delivered about half the mistakes it allowed itself, so it holds back work it could have done. More reviewed cases tighten it.</li>
+    <li><strong>The checker is bad at unit arithmetic,</strong> such as lakh against crore. A plain rule should check units, not a model.</li>
+    <li><strong>A bigger model did worse.</strong> The 9B version of the same checker lost to the 4B on reading figures. You cannot choose from the label on the box.</li>
+  </ul>
+</section>
+
+<section class="col">
+  <h2>Where this could take Zamp in a year</h2>
+  <ol class="year">
+    <li><div><b>A customer hands over a few hundred cases their people have already reviewed.</b>They have these today, because people are checking the work.</div></li>
+    <li><div><b>Within a day they see, for each kind of task, how much the AI can do alone and how often it would be wrong.</b>With the evidence behind each number.</div></li>
+    <li><div><b>They set the dial themselves, and it only offers promises it can keep.</b>As more work is reviewed, more kinds of task switch on.</div></li>
+  </ol>
+  <p class="close">Today Zamp tells customers how much work the AI does. I want it to be able to tell them how much of it is right.</p>
+</section>
+
+<footer class="col">
+  Contract data: Koreeda and Manning, ContractNLI (Findings of EMNLP 2021), CC BY 4.0. Checker: Kev-4B by Jared Palmer, Apache-2.0, run locally and not trained here. The Instacart figure is from zamp.ai. The dial above runs in your browser on the recorded answers; nothing is sent anywhere.
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement, tb = document.getElementById('theme');
+  function dark() { var t = root.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+  function paint() { tb.textContent = dark() ? 'Light' : 'Dark'; }
+  try { var s = localStorage.getItem('theme'); if (s) root.setAttribute('data-theme', s); } catch (e) {}
+  paint();
+  tb.addEventListener('click', function () { var n = dark() ? 'light' : 'dark'; root.setAttribute('data-theme', n); paint(); try { localStorage.setItem('theme', n); } catch (e) {} });
+
+  var cells = document.getElementById('cells');
+  for (var i = 0; i < 100; i++) { var c = document.createElement('i'); if (i >= 80) c.className = 'p'; cells.appendChild(c); }
+
+  var D = {{DATA}};
+  var Q = D.questions, LO = D.lo, TOTAL = D.total;
+  var state = { mode: 'manual', cut: 90, promise: '0.05', kind: 'per-question' };
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { return n.toLocaleString('en-US'); };
+  var pct = function (a, b, d) { return b ? (100 * a / b).toFixed(d) + '%' : '0%'; };
+  function tail(arr, t) { var s = 0; for (var k = Math.max(0, t - LO); k < arr.length; k++) s += arr[k]; return s; }
+  function cuts() { return state.mode === 'manual' ? Q.map(function () { return state.cut; }) : D.frozen[state.kind + '-' + state.promise].t; }
+
+  var rows = $('rows');
+  Q.forEach(function (q, i) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td class="q"></td><td id="t' + i + '"></td><td><span class="mini"><i id="m' + i + '"></i></span><span id="a' + i + '"></span></td><td id="w' + i + '"></td>';
+    tr.firstChild.textContent = q.name;
+    rows.appendChild(tr);
+  });
+
+  function render() {
+    var t = cuts(), alone = 0, wrong = 0;
+    Q.forEach(function (q, i) {
+      var n = q.n.reduce(function (a, b) { return a + b; }, 0), a = 0, w = 0;
+      if (t[i] !== null) { a = tail(q.n, t[i]); w = tail(q.w, t[i]); }
+      alone += a; wrong += w;
+      var tc = $('t' + i), wc = $('w' + i);
+      tc.textContent = t[i] === null ? 'never' : (a === n ? 'always' : t[i] + '% sure'); tc.className = t[i] === null ? 'off' : '';
+      $('m' + i).style.width = (100 * a / n) + '%';
+      $('a' + i).textContent = a + ' of ' + n;
+      wc.textContent = a ? w + ' (' + pct(w, a, 0) + ')' : '';
+      if (a && w >= 5 && w / a > 0.10) { var chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = 'weak spot'; wc.appendChild(chip); }
+    });
+    var ok = alone - wrong, person = TOTAL - alone;
+    $('ba').style.flex = '0 0 ' + (100 * ok / TOTAL) + '%';
+    $('bw').style.flex = '0 0 ' + (wrong ? Math.max(100 * wrong / TOTAL, 0.5) : 0) + '%';
+    $('ra').textContent = fmt(ok); $('rap').textContent = pct(ok, TOTAL, 0) + ' of all decisions';
+    $('rw').textContent = fmt(wrong); $('rwp').textContent = alone ? pct(wrong, alone, 1) + ' of what went through alone' : 'nothing went through alone';
+    $('rp').textContent = fmt(person); $('rpp').textContent = pct(person, TOTAL, 0) + ' of all decisions';
+    var v = $('verdict');
+    if (state.mode === 'manual') {
+      v.innerHTML = 'Here you are choosing the cutoff while looking at the answers. The promise buttons use cutoffs that were <b>fixed before this data was read</b>.';
+    } else {
+      var p = Math.round(parseFloat(state.promise) * 100);
+      if (!alone) v.innerHTML = 'Promised: at most ' + p + '% wrong. With one cutoff for everything, the track record cannot support a promise that strict, so <b>nothing goes through alone</b>. Try a cutoff for each kind of question.';
+      else v.innerHTML = 'Promised: at most ' + p + '% wrong. Delivered: <b>' + pct(wrong, alone, 1) + '</b>. ' + (wrong / alone <= parseFloat(state.promise) ? '<b>Promise kept.</b>' : '<b>Promise broken.</b>') + ' These cutoffs were fixed before this data was read.';
+    }
+    $('slide').hidden = state.mode !== 'manual';
+    $('kinds').hidden = state.mode === 'manual';
+    $('cutv').textContent = state.cut + '%';
+    document.querySelectorAll('#dial [data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(state.mode === 'manual')); });
+    document.querySelectorAll('#dial [data-promise]').forEach(function (b) { b.setAttribute('aria-pressed', String(state.mode === 'promise' && b.dataset.promise === state.promise)); });
+    document.querySelectorAll('#dial [data-kind]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.kind === state.kind)); });
+  }
+  $('cut').addEventListener('input', function (e) { state.cut = +e.target.value; render(); });
+  $('dial').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.mode) state.mode = 'manual';
+    else if (b.dataset.promise) { state.mode = 'promise'; state.promise = b.dataset.promise; }
+    else if (b.dataset.kind) state.kind = b.dataset.kind;
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
