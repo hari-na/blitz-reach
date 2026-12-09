@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calibration, measured</title>
+<meta name="claude:search" content="A results page for an experiment measuring whether a small decision model's stated probabilities can be trusted. It shows a reliability diagram before and after a two-number correction, a dot plot of the model's answers on audit passages, and tables of where it failed. Reads as a short research note with warm paper styling, serif text and a light or dark toggle. Also called a calibration report, a model evaluation, or a reliability study.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column. Each finding is a statement, then the figure that earns it, then the table behind the figure. */
+:root {
+  --paper: #F6F3ED; --raised: #FCFAF6; --ink: #1F1C18; --ink-2: #534C43; --ink-3: #8B8278;
+  --rule: #DFD8CC; --accent: #2E4B6B; --s1: #2F6DB5; --s2: #B8741A;
+  --serif: "Spectral", Georgia, "Times New Roman", serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #14120F; --raised: #1C1915; --ink: #F0EBE1; --ink-2: #B9B1A5; --ink-3: #7F776C;
+    --rule: #332E27; --accent: #93B6DB; --s1: #4F8FD6; --s2: #C98A22; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #14120F; --raised: #1C1915; --ink: #F0EBE1; --ink-2: #B9B1A5; --ink-3: #7F776C;
+  --rule: #332E27; --accent: #93B6DB; --s1: #4F8FD6; --s2: #C98A22; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 17px; line-height: 1.66; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 44rem; margin: 0 auto; padding: 3rem max(16px, env(safe-area-inset-right, 0px)) 5rem max(16px, env(safe-area-inset-left, 0px)); }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1.1rem; }
+.eyebrow { font-family: var(--sans); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-3); margin: 0; }
+.toggle { font-family: var(--sans); font-size: 0.72rem; font-weight: 500; color: var(--ink-2); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 0.3rem 0.8rem; cursor: pointer; }
+.toggle:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h1 { font-weight: 600; font-size: clamp(2.2rem, 8vw, 3.4rem); line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 1.2rem; text-wrap: balance; }
+.thesis { font-size: clamp(1.1rem, 3vw, 1.35rem); line-height: 1.5; color: var(--ink-2); margin: 0; padding-bottom: 2.2rem; border-bottom: 1px solid var(--rule); }
+.thesis strong { color: var(--ink); font-weight: 600; }
+h2 { font-family: var(--sans); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); margin: 3.2rem 0 1rem; }
+h3 { font-weight: 600; font-size: 1.45rem; line-height: 1.22; letter-spacing: -0.015em; margin: 0 0 0.9rem; text-wrap: balance; }
+p { margin: 0 0 1.1rem; }
+strong { font-weight: 600; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.82em; background: var(--raised); border: 1px solid var(--rule); border-radius: 3px; padding: 0.05em 0.3em; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin: 1.6rem 0; }
+.tile { background: var(--raised); padding: 1rem 1rem 0.9rem; min-width: 0; }
+.tile b { display: block; font-weight: 600; font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tile b small { font-size: 0.55em; font-weight: 400; color: var(--ink-3); letter-spacing: 0; }
+.tile span { display: block; font-family: var(--sans); font-size: 0.72rem; line-height: 1.4; color: var(--ink-2); margin-top: 0.45rem; }
+figure { margin: 1.8rem 0; background: var(--raised); border: 1px solid var(--rule); padding: 1.1rem 1rem 0.9rem; position: relative; }
+figure svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+figure.sq svg { max-width: 470px; }
+figcaption { font-family: var(--sans); font-size: 0.78rem; line-height: 1.5; color: var(--ink-2); margin-bottom: 0.8rem; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; font-family: var(--sans); font-size: 0.75rem; color: var(--ink-2); margin-bottom: 0.4rem; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.4rem; vertical-align: -1px; }
+svg text { font-family: var(--sans); fill: var(--ink-2); }
+svg .tick { font-size: 11px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+svg .axis { font-size: 11.5px; }
+svg .note { font-size: 10.5px; fill: var(--ink-3); }
+svg .lab { font-size: 12px; font-weight: 600; fill: var(--ink); }
+svg .rowlab { font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+svg .rowlab .tick { font-weight: 400; }
+svg .grid, svg .base { stroke: var(--rule); stroke-width: 1; }
+svg .diag { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 4; }
+svg .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+svg .ln.s1 { stroke: var(--s1); } svg .ln.s2 { stroke: var(--s2); }
+svg .pt { stroke: var(--raised); stroke-width: 2; cursor: default; outline: none; }
+svg .pt.s1 { fill: var(--s1); } svg .pt.s2 { fill: var(--s2); }
+svg .pt:hover, svg .pt:focus { stroke: var(--ink); }
+#tip { position: fixed; z-index: 5; pointer-events: none; background: var(--ink); color: var(--paper); font-family: var(--sans); font-size: 0.72rem; line-height: 1.45; padding: 0.45rem 0.6rem; border-radius: 4px; max-width: 15rem; }
+#tip b { display: block; font-weight: 600; }
+.scroll { overflow-x: auto; margin: 1.2rem 0 1.6rem; }
+table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: 0.8rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); font-size: 0.7rem; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+tfoot td { font-weight: 600; border-bottom: 0; }
+details { font-family: var(--sans); font-size: 0.78rem; color: var(--ink-2); margin-top: 0.8rem; }
+summary { cursor: pointer; }
+ul { margin: 0 0 1.1rem; padding-left: 1.15rem; }
+li { margin-bottom: 0.55rem; }
+.foot { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); font-family: var(--sans); font-size: 0.75rem; line-height: 1.55; color: var(--ink-3); }
+@media (max-width: 520px) { .tiles { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <p class="eyebrow">One Dial &middot; first measurement</p>
+  <button class="toggle" id="theme" type="button">Dark</button>
+</div>
+<h1>Calibration, measured</h1>
+<p class="thesis">Kev-4B, off the shelf, running on one 3090. <strong>It ranks right from wrong almost perfectly, and its raw probabilities are badly off.</strong> Two numbers fitted on 57 reports fix the probabilities on 320 reports it had never seen. Along the way it found errors in my own answer key.</p>
+
+<h2>Question one</h2>
+<h3>Would a reviewer have to correct this reading?</h3>
+<p>Each case shows the model a revenue figure our engine extracted and the page it came from. Half the cases are the engine's real reading. The other half I corrupted in a known way, so the right answer is certain. The wording and the correction were frozen and committed before the test slice was read, and it was read once.</p>
+
+<div class="tiles">
+  <div class="tile"><b>0.98</b><span>Ranking (AUROC). 1.0 is perfect, 0.5 is a coin. Range 0.97 to 0.99.</span></div>
+  <div class="tile"><b>0.23 <small>to</small> 0.03</b><span>Calibration error, as served and after correction. Corrected range 0.03 to 0.05.</span></div>
+  <div class="tile"><b>76% <small>to</small> 93%</b><span>Right answers at a 0.5 threshold, as served and after correction.</span></div>
+</div>
+
+<figure class="sq">
+  <figcaption><b>When the model says 0.35, the reading is wrong 88% of the time.</b> As served, every probability is squeezed toward "no." After the correction, what it says is what happens. 640 cases from 320 held-out reports.</figcaption>
+  <div class="legend"><span><i style="background:var(--s2)"></i>As served</span><span><i style="background:var(--s1)"></i>After correction</span></div>
+  <svg viewBox="0 0 470 452" role="img" aria-label="Reliability diagram. As served, the curve sits far above the diagonal. After correction it follows the diagonal.">
+<line class="grid" x1="58.0" y1="24" x2="58.0" y2="404"/><line class="grid" x1="58" y1="404.0" x2="438" y2="404.0"/><text class="tick" x="58.0" y="422" text-anchor="middle">0</text><text class="tick" x="49" y="408.0" text-anchor="end">0</text><line class="grid" x1="153.0" y1="24" x2="153.0" y2="404"/><line class="grid" x1="58" y1="309.0" x2="438" y2="309.0"/><text class="tick" x="153.0" y="422" text-anchor="middle">0.25</text><text class="tick" x="49" y="313.0" text-anchor="end">0.25</text><line class="grid" x1="248.0" y1="24" x2="248.0" y2="404"/><line class="grid" x1="58" y1="214.0" x2="438" y2="214.0"/><text class="tick" x="248.0" y="422" text-anchor="middle">0.5</text><text class="tick" x="49" y="218.0" text-anchor="end">0.5</text><line class="grid" x1="343.0" y1="24" x2="343.0" y2="404"/><line class="grid" x1="58" y1="119.0" x2="438" y2="119.0"/><text class="tick" x="343.0" y="422" text-anchor="middle">0.75</text><text class="tick" x="49" y="123.0" text-anchor="end">0.75</text><line class="grid" x1="438.0" y1="24" x2="438.0" y2="404"/><line class="grid" x1="58" y1="24.0" x2="438" y2="24.0"/><text class="tick" x="438.0" y="422" text-anchor="middle">1</text><text class="tick" x="49" y="28.0" text-anchor="end">1</text>
+<line class="diag" x1="58" y1="404" x2="438" y2="24"/>
+<text class="note" x="301" y="214" transform="rotate(-45 301 214)" text-anchor="middle">said = actually</text>
+<polyline class="ln s2" points="87.8,404.0 110.5,370.0 152.3,167.9 189.9,67.8 230.3,39.2 263.9,24.0 307.6,24.0 346.0,33.5 378.1,24.0 406.4,24.0"/>
+<circle class="pt s2" cx="87.8" cy="404.0" r="5" data-tip="As served|said 0.08|actually 0.00|120 cases" tabindex="0"/>
+<circle class="pt s2" cx="110.5" cy="370.0" r="5" data-tip="As served|said 0.14|actually 0.09|179 cases" tabindex="0"/>
+<circle class="pt s2" cx="152.3" cy="167.9" r="5" data-tip="As served|said 0.25|actually 0.62|66 cases" tabindex="0"/>
+<circle class="pt s2" cx="189.9" cy="67.8" r="5" data-tip="As served|said 0.35|actually 0.88|52 cases" tabindex="0"/>
+<circle class="pt s2" cx="230.3" cy="39.2" r="5" data-tip="As served|said 0.45|actually 0.96|50 cases" tabindex="0"/>
+<circle class="pt s2" cx="263.9" cy="24.0" r="5" data-tip="As served|said 0.54|actually 1.00|37 cases" tabindex="0"/>
+<circle class="pt s2" cx="307.6" cy="24.0" r="5" data-tip="As served|said 0.66|actually 1.00|45 cases" tabindex="0"/>
+<circle class="pt s2" cx="346.0" cy="33.5" r="5" data-tip="As served|said 0.76|actually 0.97|40 cases" tabindex="0"/>
+<circle class="pt s2" cx="378.1" cy="24.0" r="5" data-tip="As served|said 0.84|actually 1.00|46 cases" tabindex="0"/>
+<circle class="pt s2" cx="406.4" cy="24.0" r="5" data-tip="As served|said 0.92|actually 1.00|5 cases" tabindex="0"/>
+<polyline class="ln s1" points="69.2,402.4 112.7,321.4 147.6,328.0 189.1,302.7 229.5,231.3 267.1,111.7 309.9,108.4 342.7,150.7 382.4,94.4 433.6,30.1"/>
+<circle class="pt s1" cx="69.2" cy="402.4" r="5" data-tip="After correction|said 0.03|actually 0.00|232 cases" tabindex="0"/>
+<circle class="pt s1" cx="112.7" cy="321.4" r="5" data-tip="After correction|said 0.14|actually 0.22|46 cases" tabindex="0"/>
+<circle class="pt s1" cx="147.6" cy="328.0" r="5" data-tip="After correction|said 0.24|actually 0.20|15 cases" tabindex="0"/>
+<circle class="pt s1" cx="189.1" cy="302.7" r="5" data-tip="After correction|said 0.34|actually 0.27|15 cases" tabindex="0"/>
+<circle class="pt s1" cx="229.5" cy="231.3" r="5" data-tip="After correction|said 0.45|actually 0.45|11 cases" tabindex="0"/>
+<circle class="pt s1" cx="267.1" cy="111.7" r="5" data-tip="After correction|said 0.55|actually 0.77|13 cases" tabindex="0"/>
+<circle class="pt s1" cx="309.9" cy="108.4" r="5" data-tip="After correction|said 0.66|actually 0.78|18 cases" tabindex="0"/>
+<circle class="pt s1" cx="342.7" cy="150.7" r="5" data-tip="After correction|said 0.75|actually 0.67|15 cases" tabindex="0"/>
+<circle class="pt s1" cx="382.4" cy="94.4" r="5" data-tip="After correction|said 0.85|actually 0.81|27 cases" tabindex="0"/>
+<circle class="pt s1" cx="433.6" cy="30.1" r="5" data-tip="After correction|said 0.99|actually 0.98|248 cases" tabindex="0"/>
+<text class="lab" x="172" y="41" text-anchor="end">as served</text>
+<text class="lab" x="373" y="138" text-anchor="start">after correction</text>
+<text class="axis" x="248.0" y="444" text-anchor="middle">What the model said: probability the reading is wrong</text>
+<text class="axis" transform="rotate(-90 14 214.0)" x="14" y="214.0" text-anchor="middle">How often it actually was wrong</text>
+</svg>
+  <details><summary>The figure as a table</summary>
+  <div class="scroll"><table>
+    <thead><tr><th>Said</th><th>Served: cases</th><th>mean said</th><th>actually</th><th>Corrected: cases</th><th>mean said</th><th>actually</th></tr></thead>
+    <tbody><tr><td>0.0 to 0.1</td><td>120</td><td>0.08</td><td>0.00</td><td>232</td><td>0.03</td><td>0.00</td></tr><tr><td>0.1 to 0.2</td><td>179</td><td>0.14</td><td>0.09</td><td>46</td><td>0.14</td><td>0.22</td></tr><tr><td>0.2 to 0.3</td><td>66</td><td>0.25</td><td>0.62</td><td>15</td><td>0.24</td><td>0.20</td></tr><tr><td>0.3 to 0.4</td><td>52</td><td>0.35</td><td>0.88</td><td>15</td><td>0.34</td><td>0.27</td></tr><tr><td>0.4 to 0.5</td><td>50</td><td>0.45</td><td>0.96</td><td>11</td><td>0.45</td><td>0.45</td></tr><tr><td>0.5 to 0.6</td><td>37</td><td>0.54</td><td>1.00</td><td>13</td><td>0.55</td><td>0.77</td></tr><tr><td>0.6 to 0.7</td><td>45</td><td>0.66</td><td>1.00</td><td>18</td><td>0.66</td><td>0.78</td></tr><tr><td>0.7 to 0.8</td><td>40</td><td>0.76</td><td>0.97</td><td>15</td><td>0.75</td><td>0.67</td></tr><tr><td>0.8 to 0.9</td><td>46</td><td>0.84</td><td>1.00</td><td>27</td><td>0.85</td><td>0.81</td></tr><tr><td>0.9 to 1.0</td><td>5</td><td>0.92</td><td>1.00</td><td>248</td><td>0.99</td><td>0.98</td></tr></tbody>
+  </table></div></details>
+</figure>
+
+<p>The correction is <code>p' = sigmoid(3.87 &times; logit(p) + 4.68)</code>. It cannot change the ranking, only the scale. That is the whole of "recalibrate, do not retrain": no fine-tuning, no labels beyond a small sample of the customer's own work.</p>
+
+<div class="scroll"><table>
+  <thead><tr><th>What I did to the reading</th><th>Cases</th><th>Flagged, as served</th><th>Flagged, corrected</th></tr></thead>
+  <tbody><tr><td>Left as the engine read it</td><td>320</td><td>1%</td><td>8%</td></tr><tr><td>Swapped for a different row</td><td>80</td><td>90%</td><td>100%</td></tr><tr><td>Swapped for a neighboring figure</td><td>76</td><td>91%</td><td>99%</td></tr><tr><td>Swapped for last year's figure</td><td>84</td><td>21%</td><td>89%</td></tr><tr><td>Unit changed, lakh for crore</td><td>80</td><td>15%</td><td>82%</td></tr></tbody>
+</table></div>
+<p>The weak row is the unit swap. The model does not do lakh-to-crore arithmetic reliably, and it should not be asked to. A rule can check a unit. That is rule one of the design holding up under test.</p>
+
+<h2>The answer key was wrong</h2>
+<h3>Ten confident mistakes. Five of them were mine.</h3>
+<p>After correction the model was sure and wrong on ten cases. I read all ten. In five, the model was right and my label was wrong: four reports print the older year in the first column, the engine filed last year's revenue as this year's, and its two-sighting guard passed it.</p>
+<p>I then wrote a check that reads only the year heading above the row and never sees the model's answers. Across 377 reports it finds exactly those four. So about 1% of the engine's "verified" revenue figures were the wrong year, and a 4B model at 0.94 to 1.00 confidence is what surfaced it. Every number on this page uses the audited labels.</p>
+
+<h2>Question three</h2>
+<h3>Does this audit passage disclose a real disputed tax due?</h3>
+<p>106 passages from auditors' reports, labeled by me before the model saw any. No correction applied.</p>
+<figure>
+  <figcaption><b>Where the content is in the passage, it is never on the wrong side of 0.5.</b> Each dot is one passage. The dashed line is 0.5.</figcaption>
+  <svg viewBox="0 0 640 496" role="img" aria-label="Dot plot of the model's probability for each passage, in three rows by what the passage contains.">
+<line class="diag" x1="322.0" y1="14" x2="322.0" y2="452"/>
+<text class="rowlab" x="22" y="34">Lists the disputes</text><text class="tick" x="622" y="34" text-anchor="end">48 passages</text><line class="base" x1="22" y1="179.0" x2="622" y2="179.0"/><circle class="pt s1" cx="348.3" cy="172.8" r="3.2" data-tip="indo-smc|said 0.54|lists the disputes" tabindex="0"/><circle class="pt s1" cx="543.2" cy="172.8" r="3.2" data-tip="genus-paper-and-boards|said 0.87|lists the disputes" tabindex="0"/><circle class="pt s1" cx="550.8" cy="172.8" r="3.2" data-tip="vijay-textiles|said 0.88|lists the disputes" tabindex="0"/><circle class="pt s1" cx="558.2" cy="172.8" r="3.2" data-tip="c-j-gelatine-products|said 0.89|lists the disputes" tabindex="0"/><circle class="pt s1" cx="558.2" cy="165.0" r="3.2" data-tip="kwality-walls-india|said 0.90|lists the disputes" tabindex="0"/><circle class="pt s1" cx="558.2" cy="157.2" r="3.2" data-tip="galaxy-bearings|said 0.90|lists the disputes" tabindex="0"/><circle class="pt s1" cx="573.2" cy="172.8" r="3.2" data-tip="sri-ganapathy-mills-company|said 0.92|lists the disputes" tabindex="0"/><circle class="pt s1" cx="573.2" cy="165.0" r="3.2" data-tip="uti-asset-management-company|said 0.92|lists the disputes" tabindex="0"/><circle class="pt s1" cx="573.2" cy="157.2" r="3.2" data-tip="classic-electrodes-india|said 0.92|lists the disputes" tabindex="0"/><circle class="pt s1" cx="573.2" cy="149.4" r="3.2" data-tip="n2n-technologies|said 0.92|lists the disputes" tabindex="0"/><circle class="pt s1" cx="573.2" cy="141.6" r="3.2" data-tip="v-mart-retail|said 0.92|lists the disputes" tabindex="0"/><circle class="pt s1" cx="573.2" cy="133.8" r="3.2" data-tip="kohinoor-techno-engineers|said 0.92|lists the disputes" tabindex="0"/><circle class="pt s1" cx="573.2" cy="126.0" r="3.2" data-tip="naperol-investments|said 0.92|lists the disputes" tabindex="0"/><circle class="pt s1" cx="580.8" cy="172.8" r="3.2" data-tip="alkali-metals|said 0.93|lists the disputes" tabindex="0"/><circle class="pt s1" cx="580.8" cy="165.0" r="3.2" data-tip="tinplate-company-of-india-merged|said 0.93|lists the disputes" tabindex="0"/><circle class="pt s1" cx="580.8" cy="157.2" r="3.2" data-tip="supreme-tex-mart|said 0.93|lists the disputes" tabindex="0"/><circle class="pt s1" cx="580.8" cy="149.4" r="3.2" data-tip="brijlaxmi-leasing-and-finance|said 0.93|lists the disputes" tabindex="0"/><circle class="pt s1" cx="580.8" cy="141.6" r="3.2" data-tip="agio-paper-and-industries|said 0.94|lists the disputes" tabindex="0"/><circle class="pt s1" cx="588.2" cy="172.8" r="3.2" data-tip="perfect-infraengineers|said 0.94|lists the disputes" tabindex="0"/><circle class="pt s1" cx="588.2" cy="165.0" r="3.2" data-tip="rithwik-facility-management-services|said 0.94|lists the disputes" tabindex="0"/><circle class="pt s1" cx="588.2" cy="157.2" r="3.2" data-tip="sheshadri-industries|said 0.94|lists the disputes" tabindex="0"/><circle class="pt s1" cx="588.2" cy="149.4" r="3.2" data-tip="sri-chakra-cement|said 0.94|lists the disputes" tabindex="0"/><circle class="pt s1" cx="588.2" cy="141.6" r="3.2" data-tip="bindal-exports|said 0.95|lists the disputes" tabindex="0"/><circle class="pt s1" cx="595.8" cy="172.8" r="3.2" data-tip="ginni-filaments|said 0.95|lists the disputes" tabindex="0"/><circle class="pt s1" cx="595.8" cy="165.0" r="3.2" data-tip="lords-ishwar-hotels|said 0.95|lists the disputes" tabindex="0"/><circle class="pt s1" cx="595.8" cy="157.2" r="3.2" data-tip="sunlite-recycling-industries|said 0.95|lists the disputes" tabindex="0"/><circle class="pt s1" cx="595.8" cy="149.4" r="3.2" data-tip="rama-phosphates|said 0.95|lists the disputes" tabindex="0"/><circle class="pt s1" cx="595.8" cy="141.6" r="3.2" data-tip="asian-hotels-north|said 0.95|lists the disputes" tabindex="0"/><circle class="pt s1" cx="595.8" cy="133.8" r="3.2" data-tip="baroda-extrusion|said 0.95|lists the disputes" tabindex="0"/><circle class="pt s1" cx="595.8" cy="126.0" r="3.2" data-tip="deccan-cements|said 0.95|lists the disputes" tabindex="0"/><circle class="pt s1" cx="595.8" cy="118.2" r="3.2" data-tip="jtekt-india|said 0.95|lists the disputes" tabindex="0"/><circle class="pt s1" cx="595.8" cy="110.4" r="3.2" data-tip="orient-paper-and-industries|said 0.95|lists the disputes" tabindex="0"/><circle class="pt s1" cx="595.8" cy="102.6" r="3.2" data-tip="navkar-corporation|said 0.95|lists the disputes" tabindex="0"/><circle class="pt s1" cx="595.8" cy="94.8" r="3.2" data-tip="nagreeka-exports|said 0.96|lists the disputes" tabindex="0"/><circle class="pt s1" cx="595.8" cy="87.0" r="3.2" data-tip="madhusudan-industries|said 0.96|lists the disputes" tabindex="0"/><circle class="pt s1" cx="595.8" cy="79.2" r="3.2" data-tip="ravalgaon-sugar-farm|said 0.96|lists the disputes" tabindex="0"/><circle class="pt s1" cx="595.8" cy="71.4" r="3.2" data-tip="dollar-industries|said 0.96|lists the disputes" tabindex="0"/><circle class="pt s1" cx="595.8" cy="63.6" r="3.2" data-tip="bajaj-housing-finance|said 0.96|lists the disputes" tabindex="0"/><circle class="pt s1" cx="595.8" cy="55.8" r="3.2" data-tip="super-spinning-mills|said 0.96|lists the disputes" tabindex="0"/><circle class="pt s1" cx="603.2" cy="172.8" r="3.2" data-tip="salzer-electronics|said 0.96|lists the disputes" tabindex="0"/><circle class="pt s1" cx="603.2" cy="165.0" r="3.2" data-tip="cera-sanitaryware|said 0.96|lists the disputes" tabindex="0"/><circle class="pt s1" cx="603.2" cy="157.2" r="3.2" data-tip="vrl-logistics|said 0.96|lists the disputes" tabindex="0"/><circle class="pt s1" cx="603.2" cy="149.4" r="3.2" data-tip="aztec-fluids-and-machinery|said 0.97|lists the disputes" tabindex="0"/><circle class="pt s1" cx="603.2" cy="141.6" r="3.2" data-tip="prithvi-exchange-india|said 0.97|lists the disputes" tabindex="0"/><circle class="pt s1" cx="603.2" cy="133.8" r="3.2" data-tip="garuda-construction-and-engineering|said 0.97|lists the disputes" tabindex="0"/><circle class="pt s1" cx="603.2" cy="126.0" r="3.2" data-tip="s-a-l-steel|said 0.97|lists the disputes" tabindex="0"/><circle class="pt s1" cx="603.2" cy="118.2" r="3.2" data-tip="manaksia-steels|said 0.97|lists the disputes" tabindex="0"/><circle class="pt s1" cx="603.2" cy="110.4" r="3.2" data-tip="fedbank-financial-services|said 0.97|lists the disputes" tabindex="0"/><text class="rowlab" x="22" y="210.8">Says disputes exist, list not in the passage</text><text class="tick" x="622" y="210.8" text-anchor="end">13 passages</text><line class="base" x1="22" y1="246.6" x2="622" y2="246.6"/><circle class="pt s1" cx="70.8" cy="240.4" r="3.2" data-tip="dcm-shriram-industries|said 0.08|says disputes exist, list not in the passage" tabindex="0"/><circle class="pt s1" cx="70.8" cy="232.6" r="3.2" data-tip="insilco|said 0.08|says disputes exist, list not in the passage" tabindex="0"/><circle class="pt s1" cx="78.2" cy="240.4" r="3.2" data-tip="cochin-shipyard|said 0.09|says disputes exist, list not in the passage" tabindex="0"/><circle class="pt s1" cx="93.2" cy="240.4" r="3.2" data-tip="jagsonpal-pharmaceuticals|said 0.12|says disputes exist, list not in the passage" tabindex="0"/><circle class="pt s1" cx="108.3" cy="240.4" r="3.2" data-tip="dfl-infrastructure-finance|said 0.14|says disputes exist, list not in the passage" tabindex="0"/><circle class="pt s1" cx="130.8" cy="240.4" r="3.2" data-tip="bosch-home-comfort-india|said 0.18|says disputes exist, list not in the passage" tabindex="0"/><circle class="pt s1" cx="130.8" cy="232.6" r="3.2" data-tip="hariyana-ship-breakers|said 0.18|says disputes exist, list not in the passage" tabindex="0"/><circle class="pt s1" cx="153.2" cy="240.4" r="3.2" data-tip="key-corp|said 0.21|says disputes exist, list not in the passage" tabindex="0"/><circle class="pt s1" cx="153.2" cy="232.6" r="3.2" data-tip="madras-fertilizers|said 0.22|says disputes exist, list not in the passage" tabindex="0"/><circle class="pt s1" cx="168.2" cy="240.4" r="3.2" data-tip="m-tek-copper|said 0.24|says disputes exist, list not in the passage" tabindex="0"/><circle class="pt s1" cx="280.8" cy="240.4" r="3.2" data-tip="bharat-financial-inclusion-merged|said 0.43|says disputes exist, list not in the passage" tabindex="0"/><circle class="pt s1" cx="393.2" cy="240.4" r="3.2" data-tip="tips-music|said 0.62|says disputes exist, list not in the passage" tabindex="0"/><circle class="pt s1" cx="573.2" cy="240.4" r="3.2" data-tip="danube-industries|said 0.92|says disputes exist, list not in the passage" tabindex="0"/><text class="rowlab" x="22" y="278.4">Says there are none</text><text class="tick" x="622" y="278.4" text-anchor="end">45 passages</text><line class="base" x1="22" y1="454.6" x2="622" y2="454.6"/><circle class="pt s1" cx="33.2" cy="448.4" r="3.2" data-tip="dhp-india|said 0.02|says there are none" tabindex="0"/><circle class="pt s1" cx="33.2" cy="440.6" r="3.2" data-tip="photon-capital-advisors|said 0.02|says there are none" tabindex="0"/><circle class="pt s1" cx="33.2" cy="432.8" r="3.2" data-tip="ishan-international|said 0.02|says there are none" tabindex="0"/><circle class="pt s1" cx="33.2" cy="425.0" r="3.2" data-tip="relicab-cable-manufacturing|said 0.02|says there are none" tabindex="0"/><circle class="pt s1" cx="33.2" cy="417.2" r="3.2" data-tip="tirupati-foam|said 0.02|says there are none" tabindex="0"/><circle class="pt s1" cx="33.2" cy="409.4" r="3.2" data-tip="abhishek-integrations|said 0.02|says there are none" tabindex="0"/><circle class="pt s1" cx="33.2" cy="401.6" r="3.2" data-tip="prima-agro|said 0.02|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="448.4" r="3.2" data-tip="ishita-drugs-and-industries|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="440.6" r="3.2" data-tip="koura-fine-diamond-jewelry|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="432.8" r="3.2" data-tip="tea-time-merged|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="425.0" r="3.2" data-tip="chatterbox-technologies|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="417.2" r="3.2" data-tip="shanti-guru-industries|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="409.4" r="3.2" data-tip="pochiraju-industries|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="401.6" r="3.2" data-tip="golkunda-diamonds-and-jewellery|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="393.8" r="3.2" data-tip="jainex-aamcol|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="386.0" r="3.2" data-tip="kaytex-fabrics|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="378.2" r="3.2" data-tip="a-1|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="370.4" r="3.2" data-tip="silgo-retail|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="362.6" r="3.2" data-tip="solana-biofuels|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="354.8" r="3.2" data-tip="premium-plast|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="347.0" r="3.2" data-tip="pasupati-spinning-and-weaving-mills|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="339.2" r="3.2" data-tip="rir-power-electronics|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="331.4" r="3.2" data-tip="maruti-global-industries|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="323.6" r="3.2" data-tip="international-combustion-india|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="315.8" r="3.2" data-tip="sundaram-multi-pap|said 0.03|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="308.0" r="3.2" data-tip="one-global-service-provider|said 0.04|says there are none" tabindex="0"/><circle class="pt s1" cx="40.8" cy="300.2" r="3.2" data-tip="viaan-industries|said 0.04|says there are none" tabindex="0"/><circle class="pt s1" cx="48.2" cy="448.4" r="3.2" data-tip="sdc-techmedia|said 0.04|says there are none" tabindex="0"/><circle class="pt s1" cx="48.2" cy="440.6" r="3.2" data-tip="helpage-finlease|said 0.04|says there are none" tabindex="0"/><circle class="pt s1" cx="48.2" cy="432.8" r="3.2" data-tip="sihora-industries|said 0.04|says there are none" tabindex="0"/><circle class="pt s1" cx="48.2" cy="425.0" r="3.2" data-tip="tusaldah|said 0.04|says there are none" tabindex="0"/><circle class="pt s1" cx="48.2" cy="417.2" r="3.2" data-tip="career-point-edutech|said 0.04|says there are none" tabindex="0"/><circle class="pt s1" cx="48.2" cy="409.4" r="3.2" data-tip="mardia-samyoung-capillary-tubes-company|said 0.04|says there are none" tabindex="0"/><circle class="pt s1" cx="48.2" cy="401.6" r="3.2" data-tip="tara-chand-infralogistic-solutions|said 0.04|says there are none" tabindex="0"/><circle class="pt s1" cx="48.2" cy="393.8" r="3.2" data-tip="rose-investments|said 0.04|says there are none" tabindex="0"/><circle class="pt s1" cx="48.2" cy="386.0" r="3.2" data-tip="raksan-transformers|said 0.05|says there are none" tabindex="0"/><circle class="pt s1" cx="48.2" cy="378.2" r="3.2" data-tip="omfurn-india|said 0.05|says there are none" tabindex="0"/><circle class="pt s1" cx="55.8" cy="448.4" r="3.2" data-tip="ashapuri-gold-ornament|said 0.05|says there are none" tabindex="0"/><circle class="pt s1" cx="55.8" cy="440.6" r="3.2" data-tip="international-data-management|said 0.06|says there are none" tabindex="0"/><circle class="pt s1" cx="63.2" cy="448.4" r="3.2" data-tip="bella-casa-fashion-and-retail|said 0.06|says there are none" tabindex="0"/><circle class="pt s1" cx="63.2" cy="440.6" r="3.2" data-tip="shikhar-leasing-and-trading|said 0.06|says there are none" tabindex="0"/><circle class="pt s1" cx="63.2" cy="432.8" r="3.2" data-tip="shri-balaji-valve-components|said 0.07|says there are none" tabindex="0"/><circle class="pt s1" cx="78.2" cy="448.4" r="3.2" data-tip="quality-foils-india|said 0.09|says there are none" tabindex="0"/><circle class="pt s1" cx="78.2" cy="440.6" r="3.2" data-tip="ksh-international|said 0.09|says there are none" tabindex="0"/><circle class="pt s1" cx="190.8" cy="448.4" r="3.2" data-tip="pasura-industries|said 0.28|says there are none" tabindex="0"/>
+<text class="tick" x="22.0" y="470" text-anchor="middle">0</text><text class="tick" x="172.0" y="470" text-anchor="middle">0.25</text><text class="tick" x="322.0" y="470" text-anchor="middle">0.5</text><text class="tick" x="472.0" y="470" text-anchor="middle">0.75</text><text class="tick" x="622.0" y="470" text-anchor="middle">1</text>
+<text class="axis" x="320.0" y="494" text-anchor="middle">What the model said: probability the passage discloses a disputed due</text>
+</svg>
+</figure>
+<p>On the 93 passages that either list the disputes or say there are none, it separates them completely: 0.54 to 0.97 against 0.02 to 0.28. AUROC 0.995, calibration error 0.10 uncorrected.</p>
+<p>The middle row is the honest problem. 13 passages say disputes exist but the table is cut off by a page break or sits in an annexure. I labeled those "yes." The model said "no" on 11 of them. My frozen wording asks whether the passage <em>identifies</em> a due, and on that wording the model has a case. This is a gap between my label and my question, and the fix is in how the passage is cut, not in the model.</p>
+
+<h2>Real readings, not constructed ones</h2>
+<h3>It caught both real errors, and cried wolf on one kind of page</h3>
+<p>42 of the engine's actual readings, hand-labeled blind. 2 were wrong, both the oldest-year-first bug again. Corrected, the model flagged both.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Where the reading came from</th><th>In corpus</th><th>Sampled</th><th>Wrong</th><th>Wrong, flagged</th><th>Right, flagged anyway</th></tr></thead>
+  <tbody><tr><td>Read from a financial statement</td><td>315</td><td>13</td><td>1</td><td>1</td><td>0</td></tr><tr><td>Read from a sentence, same unit as the page</td><td>98</td><td>13</td><td>1</td><td>1</td><td>1</td></tr><tr><td>Read from a sentence, figure attached to a currency sign</td><td>82</td><td>12</td><td>0</td><td>0</td><td>1</td></tr><tr><td>Sentence in crore, table on the same page in lakh</td><td>4</td><td>4</td><td>0</td><td>0</td><td>3</td></tr></tbody>
+  <tfoot><tr><td>All</td><td>499</td><td>42</td><td>2</td><td>2</td><td>5</td></tr></tfoot>
+</table></div>
+<p>Three of the 5 false alarms are one pattern: the sentence says 192.25 crore, the table beside it says 19,225.14 lakh, and the model is 0.99 sure they disagree. Same unit weakness, same answer: a rule owns units. Weighted by how common each page type is, about 3% of correct readings would be escalated needlessly. Two errors is far too few to state a catch rate.</p>
+
+<h2>What did not work</h2>
+<ul>
+  <li><strong>Question two, "whose fault is it," fails as asked.</strong> Of 323 wrong readings it answered "neither" for 227. The signal is there in the probabilities, but it adds nothing question one does not already give. I would drop it.</li>
+  <li><strong>Units.</strong> Twice over, above.</li>
+  <li><strong>The correction's offset does not travel between base rates.</strong> It was fitted where half the cases are wrong. On real readings about 1 in 20 is. The slope carries over; the offset has to be refitted on the customer's own mix, which is exactly the "small labeled sample" the product needs anyway.</li>
+</ul>
+
+<h2>What this does not show</h2>
+<ul>
+  <li>The headline numbers come from a constructed set. Corruptions I invented are easier than mistakes nobody anticipated. The real-reading sample is 42 cases.</li>
+  <li>One field, revenue, in one document type. Nothing here is an invoice or a ledger.</li>
+  <li>The labels for the real readings and the audit passages are mine alone. You should spot-check them.</li>
+  <li>This is the 4B model. The 9B publishes much better calibration on documents and may not need the correction at all. Untested.</li>
+</ul>
+
+<p class="foot">Kev-4B (Jared Palmer, Apache-2.0) served locally. Wording in <code>engine/gate/questions.py</code>, correction in <code>corpus/gate/recal-kev4b.json</code>, both committed before the test read. Labels, answers and scores are in <code>corpus/gate/</code>. This page is generated by <code>engine/gate/plot.py</code> from those files.</p>
+</div>
+<div id="tip" hidden></div>
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById('theme');
+  function dark() { var t = root.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+  function paint() { btn.textContent = dark() ? 'Light' : 'Dark'; }
+  try { var s = localStorage.getItem('theme'); if (s) root.setAttribute('data-theme', s); } catch (e) {}
+  paint();
+  btn.addEventListener('click', function () {
+    var next = dark() ? 'light' : 'dark'; root.setAttribute('data-theme', next); paint();
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+  var tip = document.getElementById('tip');
+  function show(el) {
+    var parts = el.getAttribute('data-tip').split('|');
+    tip.textContent = ''; var b = document.createElement('b'); b.textContent = parts[0]; tip.appendChild(b);
+    parts.slice(1).forEach(function (p) { var d = document.createElement('div'); d.textContent = p; tip.appendChild(d); });
+    tip.hidden = false;
+    var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    var x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+    var y = r.top - h - 8; if (y < 8) y = r.bottom + 8;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+  function hide() { tip.hidden = true; }
+  document.querySelectorAll('[data-tip]').forEach(function (el) {
+    el.addEventListener('mouseenter', function () { show(el); });
+    el.addEventListener('focus', function () { show(el); });
+    el.addEventListener('mouseleave', hide); el.addEventListener('blur', hide);
+  });
+  addEventListener('scroll', hide, { passive: true });
+})();
+</script>
+</body>
+</html>

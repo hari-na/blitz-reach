@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calibration, measured</title>
+<meta name="claude:search" content="A results page for an experiment measuring whether a small decision model's stated probabilities can be trusted. It shows a reliability diagram before and after a two-number correction, a dot plot of the model's answers on audit passages, and tables of where it failed. Reads as a short research note with warm paper styling, serif text and a light or dark toggle. Also called a calibration report, a model evaluation, or a reliability study.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column. Each finding is a statement, then the figure that earns it, then the table behind the figure. */
+:root {
+  --paper: #F6F3ED; --raised: #FCFAF6; --ink: #1F1C18; --ink-2: #534C43; --ink-3: #8B8278;
+  --rule: #DFD8CC; --accent: #2E4B6B; --s1: #2F6DB5; --s2: #B8741A;
+  --serif: "Spectral", Georgia, "Times New Roman", serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #14120F; --raised: #1C1915; --ink: #F0EBE1; --ink-2: #B9B1A5; --ink-3: #7F776C;
+    --rule: #332E27; --accent: #93B6DB; --s1: #4F8FD6; --s2: #C98A22; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #14120F; --raised: #1C1915; --ink: #F0EBE1; --ink-2: #B9B1A5; --ink-3: #7F776C;
+  --rule: #332E27; --accent: #93B6DB; --s1: #4F8FD6; --s2: #C98A22; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 17px; line-height: 1.66; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 44rem; margin: 0 auto; padding: 3rem max(16px, env(safe-area-inset-right, 0px)) 5rem max(16px, env(safe-area-inset-left, 0px)); }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1.1rem; }
+.eyebrow { font-family: var(--sans); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-3); margin: 0; }
+.toggle { font-family: var(--sans); font-size: 0.72rem; font-weight: 500; color: var(--ink-2); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 0.3rem 0.8rem; cursor: pointer; }
+.toggle:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h1 { font-weight: 600; font-size: clamp(2.2rem, 8vw, 3.4rem); line-height: 1.04; letter-spacing: -0.025em; margin: 0 0 1.2rem; text-wrap: balance; }
+.thesis { font-size: clamp(1.1rem, 3vw, 1.35rem); line-height: 1.5; color: var(--ink-2); margin: 0; padding-bottom: 2.2rem; border-bottom: 1px solid var(--rule); }
+.thesis strong { color: var(--ink); font-weight: 600; }
+h2 { font-family: var(--sans); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); margin: 3.2rem 0 1rem; }
+h3 { font-weight: 600; font-size: 1.45rem; line-height: 1.22; letter-spacing: -0.015em; margin: 0 0 0.9rem; text-wrap: balance; }
+p { margin: 0 0 1.1rem; }
+strong { font-weight: 600; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.82em; background: var(--raised); border: 1px solid var(--rule); border-radius: 3px; padding: 0.05em 0.3em; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin: 1.6rem 0; }
+.tile { background: var(--raised); padding: 1rem 1rem 0.9rem; min-width: 0; }
+.tile b { display: block; font-weight: 600; font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tile b small { font-size: 0.55em; font-weight: 400; color: var(--ink-3); letter-spacing: 0; }
+.tile span { display: block; font-family: var(--sans); font-size: 0.72rem; line-height: 1.4; color: var(--ink-2); margin-top: 0.45rem; }
+figure { margin: 1.8rem 0; background: var(--raised); border: 1px solid var(--rule); padding: 1.1rem 1rem 0.9rem; position: relative; }
+figure svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+figure.sq svg { max-width: 470px; }
+figcaption { font-family: var(--sans); font-size: 0.78rem; line-height: 1.5; color: var(--ink-2); margin-bottom: 0.8rem; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; font-family: var(--sans); font-size: 0.75rem; color: var(--ink-2); margin-bottom: 0.4rem; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.4rem; vertical-align: -1px; }
+svg text { font-family: var(--sans); fill: var(--ink-2); }
+svg .tick { font-size: 11px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+svg .axis { font-size: 11.5px; }
+svg .note { font-size: 10.5px; fill: var(--ink-3); }
+svg .lab { font-size: 12px; font-weight: 600; fill: var(--ink); }
+svg .rowlab { font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+svg .rowlab .tick { font-weight: 400; }
+svg .grid, svg .base { stroke: var(--rule); stroke-width: 1; }
+svg .diag { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 4; }
+svg .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+svg .ln.s1 { stroke: var(--s1); } svg .ln.s2 { stroke: var(--s2); }
+svg .pt { stroke: var(--raised); stroke-width: 2; cursor: default; outline: none; }
+svg .pt.s1 { fill: var(--s1); } svg .pt.s2 { fill: var(--s2); }
+svg .pt:hover, svg .pt:focus { stroke: var(--ink); }
+#tip { position: fixed; z-index: 5; pointer-events: none; background: var(--ink); color: var(--paper); font-family: var(--sans); font-size: 0.72rem; line-height: 1.45; padding: 0.45rem 0.6rem; border-radius: 4px; max-width: 15rem; }
+#tip b { display: block; font-weight: 600; }
+.scroll { overflow-x: auto; margin: 1.2rem 0 1.6rem; }
+table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: 0.8rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); font-size: 0.7rem; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+tfoot td { font-weight: 600; border-bottom: 0; }
+details { font-family: var(--sans); font-size: 0.78rem; color: var(--ink-2); margin-top: 0.8rem; }
+summary { cursor: pointer; }
+ul { margin: 0 0 1.1rem; padding-left: 1.15rem; }
+li { margin-bottom: 0.55rem; }
+.foot { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); font-family: var(--sans); font-size: 0.75rem; line-height: 1.55; color: var(--ink-3); }
+@media (max-width: 520px) { .tiles { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <p class="eyebrow">One Dial &middot; first measurement</p>
+  <button class="toggle" id="theme" type="button">Dark</button>
+</div>
+<h1>Calibration, measured</h1>
+<p class="thesis">Kev-4B, off the shelf, running on one 3090. <strong>It ranks right from wrong almost perfectly, and its raw probabilities are badly off.</strong> Two numbers fitted on 57 reports fix the probabilities on {{REPORTS}} reports it had never seen. Along the way it found errors in my own answer key.</p>
+
+<h2>Question one</h2>
+<h3>Would a reviewer have to correct this reading?</h3>
+<p>Each case shows the model a revenue figure our engine extracted and the page it came from. Half the cases are the engine's real reading. The other half I corrupted in a known way, so the right answer is certain. The wording and the correction were frozen and committed before the test slice was read, and it was read once.</p>
+
+<div class="tiles">
+  <div class="tile"><b>{{AUROC}}</b><span>Ranking (AUROC). 1.0 is perfect, 0.5 is a coin. Range {{AUROC_CI}}.</span></div>
+  <div class="tile"><b>{{ECE_S}} <small>to</small> {{ECE_F}}</b><span>Calibration error, as served and after correction. Corrected range {{ECE_F_CI}}.</span></div>
+  <div class="tile"><b>{{ACC_S}} <small>to</small> {{ACC_F}}</b><span>Right answers at a 0.5 threshold, as served and after correction.</span></div>
+</div>
+
+<figure class="sq">
+  <figcaption><b>When the model says 0.35, the reading is wrong 88% of the time.</b> As served, every probability is squeezed toward "no." After the correction, what it says is what happens. {{N}} cases from {{REPORTS}} held-out reports.</figcaption>
+  <div class="legend"><span><i style="background:var(--s2)"></i>As served</span><span><i style="background:var(--s1)"></i>After correction</span></div>
+  {{FIG1}}
+  <details><summary>The figure as a table</summary>
+  <div class="scroll"><table>
+    <thead><tr><th>Said</th><th>Served: cases</th><th>mean said</th><th>actually</th><th>Corrected: cases</th><th>mean said</th><th>actually</th></tr></thead>
+    <tbody>{{REL_ROWS}}</tbody>
+  </table></div></details>
+</figure>
+
+<p>The correction is <code>p' = sigmoid({{RC_A}} &times; logit(p) + {{RC_B}})</code>. It cannot change the ranking, only the scale. That is the whole of "recalibrate, do not retrain": no fine-tuning, no labels beyond a small sample of the customer's own work.</p>
+
+<div class="scroll"><table>
+  <thead><tr><th>What I did to the reading</th><th>Cases</th><th>Flagged, as served</th><th>Flagged, corrected</th></tr></thead>
+  <tbody>{{KIND_ROWS}}</tbody>
+</table></div>
+<p>The weak row is the unit swap. The model does not do lakh-to-crore arithmetic reliably, and it should not be asked to. A rule can check a unit. That is rule one of the design holding up under test.</p>
+
+<h2>The answer key was wrong</h2>
+<h3>Ten confident mistakes. Five of them were mine.</h3>
+<p>After correction the model was sure and wrong on ten cases. I read all ten. In five, the model was right and my label was wrong: four reports print the older year in the first column, the engine filed last year's revenue as this year's, and its two-sighting guard passed it.</p>
+<p>I then wrote a check that reads only the year heading above the row and never sees the model's answers. Across 377 reports it finds exactly those four. So about 1% of the engine's "verified" revenue figures were the wrong year, and a 4B model at 0.94 to 1.00 confidence is what surfaced it. Every number on this page uses the audited labels.</p>
+
+<h2>Question three</h2>
+<h3>Does this audit passage disclose a real disputed tax due?</h3>
+<p>{{D_N}} passages from auditors' reports, labeled by me before the model saw any. No correction applied.</p>
+<figure>
+  <figcaption><b>Where the content is in the passage, it is never on the wrong side of 0.5.</b> Each dot is one passage. The dashed line is 0.5.</figcaption>
+  {{FIG2}}
+</figure>
+<p>On the {{D_CLEAN}} passages that either list the disputes or say there are none, it separates them completely: {{R_LISTED}} against {{R_NIL}}. AUROC {{D_AUROC}}, calibration error {{D_ECE}} uncorrected.</p>
+<p>The middle row is the honest problem. {{D_ASSERTED}} passages say disputes exist but the table is cut off by a page break or sits in an annexure. I labeled those "yes." The model said "no" on {{D_MISSED}} of them. My frozen wording asks whether the passage <em>identifies</em> a due, and on that wording the model has a case. This is a gap between my label and my question, and the fix is in how the passage is cut, not in the model.</p>
+
+<h2>Real readings, not constructed ones</h2>
+<h3>It caught both real errors, and cried wolf on one kind of page</h3>
+<p>{{B_N}} of the engine's actual readings, hand-labeled blind. {{B_WRONG}} were wrong, both the oldest-year-first bug again. Corrected, the model flagged both.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Where the reading came from</th><th>In corpus</th><th>Sampled</th><th>Wrong</th><th>Wrong, flagged</th><th>Right, flagged anyway</th></tr></thead>
+  <tbody>{{NAT_ROWS}}</tbody>
+  <tfoot><tr><td>All</td><td>{{POP}}</td><td>{{B_N}}</td><td>{{B_WRONG}}</td><td>{{B_CAUGHT}}</td><td>{{B_FALSE}}</td></tr></tfoot>
+</table></div>
+<p>Three of the {{B_FALSE}} false alarms are one pattern: the sentence says 192.25 crore, the table beside it says 19,225.14 lakh, and the model is 0.99 sure they disagree. Same unit weakness, same answer: a rule owns units. Weighted by how common each page type is, about {{B_WFALSE}} of correct readings would be escalated needlessly. Two errors is far too few to state a catch rate.</p>
+
+<h2>What did not work</h2>
+<ul>
+  <li><strong>Question two, "whose fault is it," fails as asked.</strong> Of {{FL_ALL}} wrong readings it answered "neither" for {{FL_MISS}}. The signal is there in the probabilities, but it adds nothing question one does not already give. I would drop it.</li>
+  <li><strong>Units.</strong> Twice over, above.</li>
+  <li><strong>The correction's offset does not travel between base rates.</strong> It was fitted where half the cases are wrong. On real readings about 1 in 20 is. The slope carries over; the offset has to be refitted on the customer's own mix, which is exactly the "small labeled sample" the product needs anyway.</li>
+</ul>
+
+<h2>What this does not show</h2>
+<ul>
+  <li>The headline numbers come from a constructed set. Corruptions I invented are easier than mistakes nobody anticipated. The real-reading sample is 42 cases.</li>
+  <li>One field, revenue, in one document type. Nothing here is an invoice or a ledger.</li>
+  <li>The labels for the real readings and the audit passages are mine alone. You should spot-check them.</li>
+  <li>This is the 4B model. The 9B publishes much better calibration on documents and may not need the correction at all. Untested.</li>
+</ul>
+
+<p class="foot">Kev-4B (Jared Palmer, Apache-2.0) served locally. Wording in <code>engine/gate/questions.py</code>, correction in <code>corpus/gate/recal-kev4b.json</code>, both committed before the test read. Labels, answers and scores are in <code>corpus/gate/</code>. This page is generated by <code>engine/gate/plot.py</code> from those files.</p>
+</div>
+<div id="tip" hidden></div>
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById('theme');
+  function dark() { var t = root.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+  function paint() { btn.textContent = dark() ? 'Light' : 'Dark'; }
+  try { var s = localStorage.getItem('theme'); if (s) root.setAttribute('data-theme', s); } catch (e) {}
+  paint();
+  btn.addEventListener('click', function () {
+    var next = dark() ? 'light' : 'dark'; root.setAttribute('data-theme', next); paint();
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+  var tip = document.getElementById('tip');
+  function show(el) {
+    var parts = el.getAttribute('data-tip').split('|');
+    tip.textContent = ''; var b = document.createElement('b'); b.textContent = parts[0]; tip.appendChild(b);
+    parts.slice(1).forEach(function (p) { var d = document.createElement('div'); d.textContent = p; tip.appendChild(d); });
+    tip.hidden = false;
+    var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    var x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+    var y = r.top - h - 8; if (y < 8) y = r.bottom + 8;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+  function hide() { tip.hidden = true; }
+  document.querySelectorAll('[data-tip]').forEach(function (el) {
+    el.addEventListener('mouseenter', function () { show(el); });
+    el.addEventListener('focus', function () { show(el); });
+    el.addEventListener('mouseleave', hide); el.addEventListener('blur', hide);
+  });
+  addEventListener('scroll', hide, { passive: true });
+})();
+</script>
+</body>
+</html>
