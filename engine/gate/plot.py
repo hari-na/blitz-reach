@@ -173,6 +173,22 @@ safe = [s for s in stm if stm[s][0][1] >= 15 and stm[s][0][2] == 0]
 t_hi = tP_.max(1) >= 0.9; t_right = tP_.argmax(1) == ty_
 lat = sorted(json.loads(l)["latency_ms"] for l in (NL / "answers-kev4b.jsonl").open() if '"latency_ms"' in l)
 
+# ---------- the dial rules on the fresh contracts ----------
+J = json.load((NL / "judge-kev4b-train.json").open()); JR = J["rules"]
+OLD = json.load((NL / "score-kev4b-train.json").open())["dial"]
+def jrow(label, promise, automated, delivered, over=None):
+    if automated is None:
+        return f"<tr><td>{label}</td><td>{promise:.0%}</td><td>nothing</td><td></td><td>promises nothing</td><td></td></tr>"
+    return (f"<tr><td>{label}</td><td>{promise:.0%}</td><td>{automated*100:.0f}%</td><td>{delivered*100:.1f}%</td>"
+            f"<td>{'yes' if delivered <= promise else 'no'}</td><td>{'' if over is None else over}</td></tr>")
+j_rows = "".join(jrow("No error bar, set on 59 contracts", float(b), d["automated"], d["error_among_automated"]) for b, d in OLD.items())
+for kind, label in (("global", "One threshold for all, with error bar, 179 contracts"), ("per-question", "One threshold per question, with error bar, 179 contracts")):
+    for b in ("0.02", "0.05", "0.1"):
+        r = JR[f"{kind}-large-{b}"]
+        j_rows += jrow(label, float(b), r["automated"] if r["n"] else None, r["error"], len(r["statements_over_promise"]) if r["n"] else None)
+rq = JR["Q"]; j_rows += jrow("My guess after the last test, as written", rq["promise"], rq["automated"], rq["error"], len(rq["statements_over_promise"]))
+barred = [r for n_, r in JR.items() if n_ != "Q" and r["n"]]
+
 page = (Path(__file__).with_name("calibration.template.html")).read_text(encoding="utf-8")
 fill = dict(FIG1=fig1, FIG2=fig2, REL_ROWS=rel_rows, KIND_ROWS=kind_rows, NAT_ROWS=nat_rows,
             N=served["n"], REPORTS=A["reports"], AUROC=f'{served["auroc"]:.2f}', AUROC_CI=ci(served, "auroc"),
@@ -192,9 +208,12 @@ fill = dict(FIG1=fig1, FIG2=fig2, REL_ROWS=rel_rows, KIND_ROWS=kind_rows, NAT_RO
             N_SW_S=f'{ns["sure_and_wrong"]*100:.1f}%', N_SW_F=f'{nf["sure_and_wrong"]*100:.1f}%',
             N_DEV_DOCS=nrc["fitted_on"]["contracts"], DIAL_ROWS=dial_rows, N_DEV_ERR=round(dev1["error_among_automated"] * dev1["n_automated"]), N_DEV_AUTO=dev1["n_automated"],
             N_HI_ERR=int((t_hi & ~t_right).sum()), N_16=stm["nda-16"][1][2], STMT_ROWS=stmt_rows,
-            N_SAFE=len(safe), N_SAFE_HI=sum(stm[s][1][1] for s in safe), N_SAFE_ERR=sum(stm[s][1][2] for s in safe))
+            N_SAFE=len(safe), N_SAFE_HI=sum(stm[s][1][1] for s in safe), N_SAFE_ERR=sum(stm[s][1][2] for s in safe),
+            J_DOCS=J["contracts"], J_DEC=f'{J["decisions"]:,}', J_ROWS=j_rows, J_KEPT=f'{sum(r["kept"] for r in barred)} of {len(barred)}',
+            J_OLD_BROKEN=sum(d["error_among_automated"] > float(b) for b, d in OLD.items()),
+            J_OVER=max(len(JR[f"global-large-{b}"]["statements_over_promise"]) for b in ("0.05", "0.1")))
 for k, v in fill.items():
     page = page.replace("{{" + k + "}}", str(v))
 assert "{{" not in page, page[page.index("{{"):][:60]
 (ROOT / "site" / "calibration.html").write_text(page, encoding="utf-8")
-print(json.dumps({k: v for k, v in fill.items() if not k.startswith(("FIG", "REL", "KIND", "NAT", "CMP", "DIAL", "STMT"))}))
+print(json.dumps({k: v for k, v in fill.items() if not k.startswith(("FIG", "REL", "KIND", "NAT", "CMP", "DIAL", "STMT", "J_ROWS"))}))

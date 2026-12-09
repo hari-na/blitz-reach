@@ -197,7 +197,7 @@ li { margin-bottom: 0.55rem; }
 <div class="tiles">
   <div class="tile"><b>77%</b><span>Right, on a three-way choice. Always guessing the commonest answer gets 46%.</span></div>
   <div class="tile"><b>0.04</b><span>Calibration error as served, with no correction at all. Range 0.03 to 0.06.</span></div>
-  <div class="tile"><b>1.8 s</b><span>Per contract, all 17 questions in one request.</span></div>
+  <div class="tile"><b>1.9 s</b><span>Per contract, all 17 questions in one request.</span></div>
 </div>
 <p>On choice questions the model is close to honest out of the box, where the yes/no reading question needed the correction badly (0.04 against 0.23). The correction is a mixed result here: it lowers average calibration error to 0.02, but it suppresses the rare "makes it false" answer (found 49% of the time as served, 30% corrected) and raises the share of sure-and-wrong answers from 1.1% to 2.3%.</p>
 <p>Then the test that matters for the product. Before reading the test contracts I fixed the confidence thresholds that kept errors on the 59 development contracts to 1%, 2% and 5%.</p>
@@ -215,6 +215,18 @@ li { margin-bottom: 0.55rem; }
   <tbody><tr><td>Receiving Party shall destroy or return some Confidential Information upon the termination of Agreement.</td><td>54%</td><td>47%</td><td>39</td><td>10</td></tr><tr><td>Receiving Party shall not use any Confidential Information for any purpose other than the purposes stated in Agreement.</td><td>85%</td><td>84%</td><td>43</td><td>4</td></tr><tr><td>Agreement shall not grant Receiving Party any right to Confidential Information.</td><td>39%</td><td>47%</td><td>5</td><td>3</td></tr><tr><td>Receiving Party shall not reverse engineer any objects which embody Disclosing Party's Confidential Information.</td><td>98%</td><td>100%</td><td>93</td><td>0</td></tr><tr><td>Receiving Party shall not solicit some of Disclosing Party's representatives.</td><td>100%</td><td>98%</td><td>90</td><td>0</td></tr><tr><td>Receiving Party shall notify Disclosing Party in case Receiving Party is required by law, regulation or judicial process to disclose any Confidential Information.</td><td>92%</td><td>92%</td><td>73</td><td>2</td></tr></tbody>
 </table></div>
 <p>The model reads "return it on request" as "return it when the agreement ends." That weakness was already visible on development, and each statement's score barely moves between the two splits. So the dial should be set per question, not once for everything. For the 5 statements with a clean development record, 291 confident test answers contain 2 errors. I worked that rule out after seeing the test, so it is a hypothesis to check on fresh data, not a result.</p>
+
+<h3>Rerun on fresh contracts: with an error bar, every promise held</h3>
+<p>The dataset has 423 more contracts that nothing here had touched. I wrote down the rules and three predictions, committed them, and read those contracts once: 418 contracts, 7,106 decisions. The new rules keep a threshold only while the worst error rate the sample could be hiding stays inside the promise. If the evidence is too thin, the rule promises nothing.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Rule</th><th>Promised</th><th>Automated</th><th>Delivered</th><th>Kept</th><th>Question types over the promise</th></tr></thead>
+  <tbody><tr><td>No error bar, set on 59 contracts</td><td>1%</td><td>15%</td><td>1.9%</td><td>no</td><td></td></tr><tr><td>No error bar, set on 59 contracts</td><td>2%</td><td>23%</td><td>2.4%</td><td>no</td><td></td></tr><tr><td>No error bar, set on 59 contracts</td><td>5%</td><td>35%</td><td>3.9%</td><td>yes</td><td></td></tr><tr><td>One threshold for all, with error bar, 179 contracts</td><td>2%</td><td>nothing</td><td></td><td>promises nothing</td><td></td></tr><tr><td>One threshold for all, with error bar, 179 contracts</td><td>5%</td><td>22%</td><td>2.4%</td><td>yes</td><td>3</td></tr><tr><td>One threshold for all, with error bar, 179 contracts</td><td>10%</td><td>42%</td><td>5.6%</td><td>yes</td><td>2</td></tr><tr><td>One threshold per question, with error bar, 179 contracts</td><td>2%</td><td>11%</td><td>1.0%</td><td>yes</td><td>0</td></tr><tr><td>One threshold per question, with error bar, 179 contracts</td><td>5%</td><td>18%</td><td>1.8%</td><td>yes</td><td>0</td></tr><tr><td>One threshold per question, with error bar, 179 contracts</td><td>10%</td><td>35%</td><td>4.2%</td><td>yes</td><td>0</td></tr><tr><td>My guess after the last test, as written</td><td>2%</td><td>15%</td><td>0.7%</td><td>yes</td><td>1</td></tr></tbody>
+</table></div>
+<ul>
+  <li><strong>Prediction 1, held.</strong> All 8 of 8 rules that carried an error bar and promised anything kept their promise. The old thresholds without one broke 2 of 3 again.</li>
+  <li><strong>Prediction 2, wrong.</strong> I expected the per-question dial to automate more. At 5% and 10% one global threshold automates more. What per-question buys is something else: it is the only rule able to promise 2% at all, and under it no single question type goes over the promise. Under the global rule up to 3 do, hidden in the average.</li>
+  <li><strong>The error bar is cautious.</strong> Rules delivered about half the error they promised, so some automation is left on the table. More reviewed cases per question tighten it.</li>
+</ul>
 
 <h2>What did not work</h2>
 <ul>

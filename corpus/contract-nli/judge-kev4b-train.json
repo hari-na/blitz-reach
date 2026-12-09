@@ -1,0 +1,517 @@
+{
+ "split": "train",
+ "contracts": 418,
+ "decisions": 7106,
+ "accuracy": 0.7822966507177034,
+ "ece": 0.05286573231313875,
+ "rules": {
+  "Q": {
+   "promise": 0.02,
+   "statements": 5,
+   "automated": 0.14916971573318322,
+   "n": 1060,
+   "errors": 7,
+   "error": 0.006603773584905661,
+   "error_ci": [
+    0.0019338187159121045,
+    0.011640034419380526
+   ],
+   "kept": true,
+   "statements_over_promise": [
+    "nda-7"
+   ],
+   "per_statement": {
+    "nda-11": [
+     308,
+     2
+    ],
+    "nda-18": [
+     286,
+     0
+    ],
+    "nda-3": [
+     109,
+     0
+    ],
+    "nda-5": [
+     192,
+     0
+    ],
+    "nda-7": [
+     165,
+     5
+    ]
+   }
+  },
+  "global-small-0.02": {
+   "promise": 0.02,
+   "statements": 0,
+   "automated": 0.0,
+   "n": 0,
+   "errors": 0,
+   "error": null,
+   "error_ci": null,
+   "kept": false,
+   "statements_over_promise": [],
+   "per_statement": {}
+  },
+  "per-question-small-0.02": {
+   "promise": 0.02,
+   "statements": 0,
+   "automated": 0.0,
+   "n": 0,
+   "errors": 0,
+   "error": null,
+   "error_ci": null,
+   "kept": false,
+   "statements_over_promise": [],
+   "per_statement": {}
+  },
+  "global-small-0.05": {
+   "promise": 0.05,
+   "statements": 0,
+   "automated": 0.0,
+   "n": 0,
+   "errors": 0,
+   "error": null,
+   "error_ci": null,
+   "kept": false,
+   "statements_over_promise": [],
+   "per_statement": {}
+  },
+  "per-question-small-0.05": {
+   "promise": 0.05,
+   "statements": 1,
+   "automated": 0.058823529411764705,
+   "n": 418,
+   "errors": 11,
+   "error": 0.02631578947368421,
+   "error_ci": [
+    0.011961722488038277,
+    0.0430622009569378
+   ],
+   "kept": true,
+   "statements_over_promise": [],
+   "per_statement": {
+    "nda-18": [
+     418,
+     11
+    ]
+   }
+  },
+  "global-small-0.1": {
+   "promise": 0.1,
+   "statements": 17,
+   "automated": 0.38826343934703067,
+   "n": 2759,
+   "errors": 141,
+   "error": 0.05110547299746285,
+   "error_ci": [
+    0.043267354809437386,
+    0.05919377473034349
+   ],
+   "kept": true,
+   "statements_over_promise": [
+    "nda-15",
+    "nda-16"
+   ],
+   "per_statement": {
+    "nda-1": [
+     10,
+     0
+    ],
+    "nda-10": [
+     50,
+     1
+    ],
+    "nda-11": [
+     381,
+     4
+    ],
+    "nda-12": [
+     50,
+     0
+    ],
+    "nda-13": [
+     0,
+     0
+    ],
+    "nda-15": [
+     54,
+     29
+    ],
+    "nda-16": [
+     247,
+     68
+    ],
+    "nda-17": [
+     28,
+     2
+    ],
+    "nda-18": [
+     320,
+     0
+    ],
+    "nda-19": [
+     210,
+     5
+    ],
+    "nda-2": [
+     132,
+     8
+    ],
+    "nda-20": [
+     61,
+     0
+    ],
+    "nda-3": [
+     185,
+     2
+    ],
+    "nda-4": [
+     261,
+     7
+    ],
+    "nda-5": [
+     258,
+     0
+    ],
+    "nda-7": [
+     204,
+     14
+    ],
+    "nda-8": [
+     308,
+     1
+    ]
+   }
+  },
+  "per-question-small-0.1": {
+   "promise": 0.1,
+   "statements": 6,
+   "automated": 0.2682240360258936,
+   "n": 1906,
+   "errors": 40,
+   "error": 0.02098635886673662,
+   "error_ci": [
+    0.0138581704352082,
+    0.02766210789286266
+   ],
+   "kept": true,
+   "statements_over_promise": [],
+   "per_statement": {
+    "nda-11": [
+     418,
+     8
+    ],
+    "nda-12": [
+     370,
+     16
+    ],
+    "nda-18": [
+     418,
+     11
+    ],
+    "nda-3": [
+     200,
+     3
+    ],
+    "nda-5": [
+     268,
+     1
+    ],
+    "nda-8": [
+     232,
+     1
+    ]
+   }
+  },
+  "global-large-0.02": {
+   "promise": 0.02,
+   "statements": 0,
+   "automated": 0.0,
+   "n": 0,
+   "errors": 0,
+   "error": null,
+   "error_ci": null,
+   "kept": false,
+   "statements_over_promise": [],
+   "per_statement": {}
+  },
+  "per-question-large-0.02": {
+   "promise": 0.02,
+   "statements": 2,
+   "automated": 0.1079369546861807,
+   "n": 767,
+   "errors": 8,
+   "error": 0.010430247718383311,
+   "error_ci": [
+    0.0038959775632927385,
+    0.017949871465295628
+   ],
+   "kept": true,
+   "statements_over_promise": [],
+   "per_statement": {
+    "nda-11": [
+     406,
+     7
+    ],
+    "nda-18": [
+     361,
+     1
+    ]
+   }
+  },
+  "global-large-0.05": {
+   "promise": 0.05,
+   "statements": 17,
+   "automated": 0.22361384745285673,
+   "n": 1589,
+   "errors": 38,
+   "error": 0.02391441157960982,
+   "error_ci": [
+    0.016737960471907863,
+    0.03254747318595977
+   ],
+   "kept": true,
+   "statements_over_promise": [
+    "nda-15",
+    "nda-16",
+    "nda-17"
+   ],
+   "per_statement": {
+    "nda-1": [
+     1,
+     0
+    ],
+    "nda-10": [
+     13,
+     0
+    ],
+    "nda-11": [
+     240,
+     1
+    ],
+    "nda-12": [
+     20,
+     0
+    ],
+    "nda-13": [
+     0,
+     0
+    ],
+    "nda-15": [
+     11,
+     7
+    ],
+    "nda-16": [
+     135,
+     20
+    ],
+    "nda-17": [
+     7,
+     1
+    ],
+    "nda-18": [
+     260,
+     0
+    ],
+    "nda-19": [
+     138,
+     1
+    ],
+    "nda-2": [
+     43,
+     0
+    ],
+    "nda-20": [
+     10,
+     0
+    ],
+    "nda-3": [
+     80,
+     0
+    ],
+    "nda-4": [
+     119,
+     3
+    ],
+    "nda-5": [
+     160,
+     0
+    ],
+    "nda-7": [
+     142,
+     4
+    ],
+    "nda-8": [
+     210,
+     1
+    ]
+   }
+  },
+  "per-question-large-0.05": {
+   "promise": 0.05,
+   "statements": 4,
+   "automated": 0.18491415705037997,
+   "n": 1314,
+   "errors": 24,
+   "error": 0.0182648401826484,
+   "error_ci": [
+    0.010711348443689473,
+    0.025802759998454116
+   ],
+   "kept": true,
+   "statements_over_promise": [],
+   "per_statement": {
+    "nda-11": [
+     418,
+     8
+    ],
+    "nda-18": [
+     418,
+     11
+    ],
+    "nda-3": [
+     185,
+     2
+    ],
+    "nda-5": [
+     293,
+     3
+    ]
+   }
+  },
+  "global-large-0.1": {
+   "promise": 0.1,
+   "statements": 17,
+   "automated": 0.41556431184914155,
+   "n": 2953,
+   "errors": 164,
+   "error": 0.0555367422959702,
+   "error_ci": [
+    0.04783186168293381,
+    0.06335149863760219
+   ],
+   "kept": true,
+   "statements_over_promise": [
+    "nda-15",
+    "nda-16"
+   ],
+   "per_statement": {
+    "nda-1": [
+     15,
+     0
+    ],
+    "nda-10": [
+     63,
+     1
+    ],
+    "nda-11": [
+     393,
+     7
+    ],
+    "nda-12": [
+     64,
+     0
+    ],
+    "nda-13": [
+     0,
+     0
+    ],
+    "nda-15": [
+     62,
+     34
+    ],
+    "nda-16": [
+     266,
+     77
+    ],
+    "nda-17": [
+     33,
+     2
+    ],
+    "nda-18": [
+     325,
+     1
+    ],
+    "nda-19": [
+     219,
+     6
+    ],
+    "nda-2": [
+     160,
+     9
+    ],
+    "nda-20": [
+     76,
+     0
+    ],
+    "nda-3": [
+     197,
+     3
+    ],
+    "nda-4": [
+     280,
+     7
+    ],
+    "nda-5": [
+     268,
+     1
+    ],
+    "nda-7": [
+     214,
+     15
+    ],
+    "nda-8": [
+     318,
+     1
+    ]
+   }
+  },
+  "per-question-large-0.1": {
+   "promise": 0.1,
+   "statements": 7,
+   "automated": 0.35153391500140724,
+   "n": 2498,
+   "errors": 106,
+   "error": 0.04243394715772618,
+   "error_ci": [
+    0.03410880722845799,
+    0.050220161120007545
+   ],
+   "kept": true,
+   "statements_over_promise": [],
+   "per_statement": {
+    "nda-11": [
+     418,
+     8
+    ],
+    "nda-12": [
+     411,
+     33
+    ],
+    "nda-18": [
+     418,
+     11
+    ],
+    "nda-19": [
+     202,
+     5
+    ],
+    "nda-3": [
+     241,
+     4
+    ],
+    "nda-5": [
+     401,
+     29
+    ],
+    "nda-8": [
+     407,
+     16
+    ]
+   }
+  }
+ }
+}

@@ -181,6 +181,18 @@ li { margin-bottom: 0.55rem; }
 </table></div>
 <p>The model reads "return it on request" as "return it when the agreement ends." That weakness was already visible on development, and each statement's score barely moves between the two splits. So the dial should be set per question, not once for everything. For the {{N_SAFE}} statements with a clean development record, {{N_SAFE_HI}} confident test answers contain {{N_SAFE_ERR}} errors. I worked that rule out after seeing the test, so it is a hypothesis to check on fresh data, not a result.</p>
 
+<h3>Rerun on fresh contracts: with an error bar, every promise held</h3>
+<p>The dataset has 423 more contracts that nothing here had touched. I wrote down the rules and three predictions, committed them, and read those contracts once: {{J_DOCS}} contracts, {{J_DEC}} decisions. The new rules keep a threshold only while the worst error rate the sample could be hiding stays inside the promise. If the evidence is too thin, the rule promises nothing.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Rule</th><th>Promised</th><th>Automated</th><th>Delivered</th><th>Kept</th><th>Question types over the promise</th></tr></thead>
+  <tbody>{{J_ROWS}}</tbody>
+</table></div>
+<ul>
+  <li><strong>Prediction 1, held.</strong> All {{J_KEPT}} rules that carried an error bar and promised anything kept their promise. The old thresholds without one broke {{J_OLD_BROKEN}} of 3 again.</li>
+  <li><strong>Prediction 2, wrong.</strong> I expected the per-question dial to automate more. At 5% and 10% one global threshold automates more. What per-question buys is something else: it is the only rule able to promise 2% at all, and under it no single question type goes over the promise. Under the global rule up to {{J_OVER}} do, hidden in the average.</li>
+  <li><strong>The error bar is cautious.</strong> Rules delivered about half the error they promised, so some automation is left on the table. More reviewed cases per question tighten it.</li>
+</ul>
+
 <h2>What did not work</h2>
 <ul>
   <li><strong>Question two, "whose fault is it," fails as asked.</strong> Of {{FL_ALL}} wrong readings it answered "neither" for {{FL_MISS}}. The signal is there in the probabilities, but it adds nothing question one does not already give. I would drop it.</li>
