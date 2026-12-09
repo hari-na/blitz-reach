@@ -148,6 +148,31 @@ for _ in range(2000):
     gaps.append(auroc([m4[i][1] for i in s], yy) - auroc([m9[i][1] for i in s], yy))
 gaps.sort()
 
+# ---------- ContractNLI ----------
+import numpy as np
+from gate import nli
+NL = ROOT / "corpus" / "contract-nli"
+N = json.load((NL / "score-kev4b-test.json").open()); ns, nf = N["as_served"], N["corrected"]
+nrc = json.load((NL / "recal-kev4b.json").open())
+_, nlabels = nli.load("dev")
+parts = {}
+for sp in ("dev", "test"):
+    d_, k_, P_, y_, c_ = nli.table(NL / "answers-kev4b.jsonl", sp); m_ = c_ <= nli.MAIN_MAX_CHARS
+    parts[sp] = (d_[m_], k_[m_], P_[m_], y_[m_])
+dd_, dk_, dP_, dy_ = parts["dev"]; td_, tk_, tP_, ty_ = parts["test"]
+dev1 = nli.dial(nli.correct(dP_, nrc), dy_, nrc["thresholds"]["0.01"])
+dial_rows = "".join(f'<tr><td>{float(b):.0%}</td><td>{d["automated"]*100:.0f}%</td><td>{d["error_among_automated"]*100:.1f}%</td></tr>' for b, d in N["dial"].items())
+def per(k_, P_, y_, s):
+    q = k_ == s; hi = q & (P_.max(1) >= 0.9); right = P_.argmax(1) == y_
+    return float(right[q].mean()), int(hi.sum()), int((hi & ~right).sum())
+stm = {s: (per(dk_, dP_, dy_, s), per(tk_, tP_, ty_, s)) for s in sorted(set(tk_))}
+picked = sorted(stm, key=lambda s: (-stm[s][1][2], -stm[s][1][1]))
+picked = picked[:3] + [s for s in sorted(stm, key=lambda s: -stm[s][1][1]) if s not in picked[:3]][:3]
+stmt_rows = "".join(f'<tr><td>{nlabels[s]["hypothesis"]}</td><td>{stm[s][0][0]*100:.0f}%</td><td>{stm[s][1][0]*100:.0f}%</td><td>{stm[s][1][1]}</td><td>{stm[s][1][2]}</td></tr>' for s in picked)
+safe = [s for s in stm if stm[s][0][1] >= 15 and stm[s][0][2] == 0]
+t_hi = tP_.max(1) >= 0.9; t_right = tP_.argmax(1) == ty_
+lat = sorted(json.loads(l)["latency_ms"] for l in (NL / "answers-kev4b.jsonl").open() if '"latency_ms"' in l)
+
 page = (Path(__file__).with_name("calibration.template.html")).read_text(encoding="utf-8")
 fill = dict(FIG1=fig1, FIG2=fig2, REL_ROWS=rel_rows, KIND_ROWS=kind_rows, NAT_ROWS=nat_rows,
             N=served["n"], REPORTS=A["reports"], AUROC=f'{served["auroc"]:.2f}', AUROC_CI=ci(served, "auroc"),
@@ -160,9 +185,16 @@ fill = dict(FIG1=fig1, FIG2=fig2, REL_ROWS=rel_rows, KIND_ROWS=kind_rows, NAT_RO
             B_N=T["n"], B_WRONG=T["wrong"], B_CAUGHT=T["caught"], B_FALSE=T["false"], B_RIGHT=T["n"] - T["wrong"],
             B_WFALSE=f'{w_false*100:.0f}%', POP=tot,
             CMP_ROWS=cmp_rows, GAP=f'{served["auroc"]-s9["auroc"]:.2f}', GAP_LO=f"{gaps[50]:.2f}", GAP_HI=f"{gaps[1949]:.2f}",
-            U9_S=pct(s9["by_kind"]["unit"]["share_over_half"]))
+            U9_S=pct(s9["by_kind"]["unit"]["share_over_half"]),
+            N_DOCS=N["contracts"], N_DEC=ns["n"], N_ACC=pct(ns["accuracy"]), N_MAJ=pct(N["majority_baseline"]),
+            N_ECE=f'{ns["ece"]:.2f}', N_ECE_CI=f'{ns["ci"]["ece"][0]:.2f} to {ns["ci"]["ece"][1]:.2f}', N_ECE_F=f'{nf["ece"]:.2f}',
+            N_LAT=f"{lat[len(lat)//2]/1000:.1f} s", N_REC_S=pct(ns["by_class"]["Contradiction"]["recall"]), N_REC_F=pct(nf["by_class"]["Contradiction"]["recall"]),
+            N_SW_S=f'{ns["sure_and_wrong"]*100:.1f}%', N_SW_F=f'{nf["sure_and_wrong"]*100:.1f}%',
+            N_DEV_DOCS=nrc["fitted_on"]["contracts"], DIAL_ROWS=dial_rows, N_DEV_ERR=round(dev1["error_among_automated"] * dev1["n_automated"]), N_DEV_AUTO=dev1["n_automated"],
+            N_HI_ERR=int((t_hi & ~t_right).sum()), N_16=stm["nda-16"][1][2], STMT_ROWS=stmt_rows,
+            N_SAFE=len(safe), N_SAFE_HI=sum(stm[s][1][1] for s in safe), N_SAFE_ERR=sum(stm[s][1][2] for s in safe))
 for k, v in fill.items():
     page = page.replace("{{" + k + "}}", str(v))
 assert "{{" not in page, page[page.index("{{"):][:60]
 (ROOT / "site" / "calibration.html").write_text(page, encoding="utf-8")
-print(json.dumps({k: v for k, v in fill.items() if not k.startswith(("FIG", "REL", "KIND", "NAT", "CMP"))}))
+print(json.dumps({k: v for k, v in fill.items() if not k.startswith(("FIG", "REL", "KIND", "NAT", "CMP", "DIAL", "STMT"))}))

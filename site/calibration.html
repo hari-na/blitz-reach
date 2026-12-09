@@ -191,6 +191,31 @@ li { margin-bottom: 0.55rem; }
 <p>The ranking gap on question one is 0.06, and resampling the reports puts it between 0.04 and 0.08, so it is not noise. The 9B is confidently blind to unit swaps: as served it flags 2% of them. On the audit passages the two are indistinguishable.</p>
 <p>The 9B's model card reports far better calibration on documents than the 4B's. On this task that advantage is small as served and gone after correction. You cannot pick the model from its card. You have to measure it on the work, which is the product.</p>
 
+<h2>Real contracts, someone else's answer key</h2>
+<h3>Calibration holds on real data. The dial's promise does not, yet.</h3>
+<p>ContractNLI is 607 real NDAs, each checked by legal annotators against 17 fixed statements: does the contract make the statement true, make it false, or not address it. Kev's own repo lists this set as evaluation-only, so it never trained on it. I used the first wording I wrote, with no tuning. 120 test contracts, 2040 decisions, read once.</p>
+<div class="tiles">
+  <div class="tile"><b>77%</b><span>Right, on a three-way choice. Always guessing the commonest answer gets 46%.</span></div>
+  <div class="tile"><b>0.04</b><span>Calibration error as served, with no correction at all. Range 0.03 to 0.06.</span></div>
+  <div class="tile"><b>1.8 s</b><span>Per contract, all 17 questions in one request.</span></div>
+</div>
+<p>On choice questions the model is close to honest out of the box, where the yes/no reading question needed the correction badly (0.04 against 0.23). The correction is a mixed result here: it lowers average calibration error to 0.02, but it suppresses the rare "makes it false" answer (found 49% of the time as served, 30% corrected) and raises the share of sure-and-wrong answers from 1.1% to 2.3%.</p>
+<p>Then the test that matters for the product. Before reading the test contracts I fixed the confidence thresholds that kept errors on the 59 development contracts to 1%, 2% and 5%.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Error promised</th><th>Decisions automated</th><th>Error delivered</th></tr></thead>
+  <tbody><tr><td>1%</td><td>14%</td><td>3.5%</td></tr><tr><td>2%</td><td>21%</td><td>4.2%</td></tr><tr><td>5%</td><td>34%</td><td>6.6%</td></tr></tbody>
+</table></div>
+<p>Every promise was broken, and the tight ones worst. Two causes:</p>
+<ul>
+  <li><strong>The sample was too small for the promise.</strong> On development, the 1% threshold rested on 1 wrong among 133 confident answers. That is as consistent with 3% as with 1%. A dial has to show its own error bar and refuse promises its sample cannot support.</li>
+  <li><strong>The mistakes are not spread evenly.</strong> Of 22 sure-and-wrong test answers, 10 come from one statement.</li>
+</ul>
+<div class="scroll"><table>
+  <thead><tr><th>Statement</th><th>Right, development</th><th>Right, test</th><th>Confident on test</th><th>Of those, wrong</th></tr></thead>
+  <tbody><tr><td>Receiving Party shall destroy or return some Confidential Information upon the termination of Agreement.</td><td>54%</td><td>47%</td><td>39</td><td>10</td></tr><tr><td>Receiving Party shall not use any Confidential Information for any purpose other than the purposes stated in Agreement.</td><td>85%</td><td>84%</td><td>43</td><td>4</td></tr><tr><td>Agreement shall not grant Receiving Party any right to Confidential Information.</td><td>39%</td><td>47%</td><td>5</td><td>3</td></tr><tr><td>Receiving Party shall not reverse engineer any objects which embody Disclosing Party's Confidential Information.</td><td>98%</td><td>100%</td><td>93</td><td>0</td></tr><tr><td>Receiving Party shall not solicit some of Disclosing Party's representatives.</td><td>100%</td><td>98%</td><td>90</td><td>0</td></tr><tr><td>Receiving Party shall notify Disclosing Party in case Receiving Party is required by law, regulation or judicial process to disclose any Confidential Information.</td><td>92%</td><td>92%</td><td>73</td><td>2</td></tr></tbody>
+</table></div>
+<p>The model reads "return it on request" as "return it when the agreement ends." That weakness was already visible on development, and each statement's score barely moves between the two splits. So the dial should be set per question, not once for everything. For the 5 statements with a clean development record, 291 confident test answers contain 2 errors. I worked that rule out after seeing the test, so it is a hypothesis to check on fresh data, not a result.</p>
+
 <h2>What did not work</h2>
 <ul>
   <li><strong>Question two, "whose fault is it," fails as asked.</strong> Of 323 wrong readings it answered "neither" for 227. The signal is there in the probabilities, but it adds nothing question one does not already give. I would drop it.</li>
@@ -201,7 +226,7 @@ li { margin-bottom: 0.55rem; }
 <h2>What this does not show</h2>
 <ul>
   <li>The headline numbers come from a constructed set. Corruptions I invented are easier than mistakes nobody anticipated. The real-reading sample is 42 cases.</li>
-  <li>One field, revenue, in one document type. Nothing here is an invoice or a ledger.</li>
+  <li>Annual reports and NDAs. Nothing here is an invoice, a purchase order or a ledger.</li>
   <li>The labels for the real readings and the audit passages are mine alone. You should spot-check them.</li>
   <li>Both models were asked with wording I wrote while looking at the 4B's dev answers. The 9B got no wording of its own.</li>
 </ul>

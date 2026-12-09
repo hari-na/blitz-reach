@@ -156,6 +156,31 @@ li { margin-bottom: 0.55rem; }
 <p>The ranking gap on question one is {{GAP}}, and resampling the reports puts it between {{GAP_LO}} and {{GAP_HI}}, so it is not noise. The 9B is confidently blind to unit swaps: as served it flags {{U9_S}} of them. On the audit passages the two are indistinguishable.</p>
 <p>The 9B's model card reports far better calibration on documents than the 4B's. On this task that advantage is small as served and gone after correction. You cannot pick the model from its card. You have to measure it on the work, which is the product.</p>
 
+<h2>Real contracts, someone else's answer key</h2>
+<h3>Calibration holds on real data. The dial's promise does not, yet.</h3>
+<p>ContractNLI is 607 real NDAs, each checked by legal annotators against 17 fixed statements: does the contract make the statement true, make it false, or not address it. Kev's own repo lists this set as evaluation-only, so it never trained on it. I used the first wording I wrote, with no tuning. {{N_DOCS}} test contracts, {{N_DEC}} decisions, read once.</p>
+<div class="tiles">
+  <div class="tile"><b>{{N_ACC}}</b><span>Right, on a three-way choice. Always guessing the commonest answer gets {{N_MAJ}}.</span></div>
+  <div class="tile"><b>{{N_ECE}}</b><span>Calibration error as served, with no correction at all. Range {{N_ECE_CI}}.</span></div>
+  <div class="tile"><b>{{N_LAT}}</b><span>Per contract, all 17 questions in one request.</span></div>
+</div>
+<p>On choice questions the model is close to honest out of the box, where the yes/no reading question needed the correction badly ({{N_ECE}} against {{ECE_S}}). The correction is a mixed result here: it lowers average calibration error to {{N_ECE_F}}, but it suppresses the rare "makes it false" answer (found {{N_REC_S}} of the time as served, {{N_REC_F}} corrected) and raises the share of sure-and-wrong answers from {{N_SW_S}} to {{N_SW_F}}.</p>
+<p>Then the test that matters for the product. Before reading the test contracts I fixed the confidence thresholds that kept errors on the {{N_DEV_DOCS}} development contracts to 1%, 2% and 5%.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Error promised</th><th>Decisions automated</th><th>Error delivered</th></tr></thead>
+  <tbody>{{DIAL_ROWS}}</tbody>
+</table></div>
+<p>Every promise was broken, and the tight ones worst. Two causes:</p>
+<ul>
+  <li><strong>The sample was too small for the promise.</strong> On development, the 1% threshold rested on {{N_DEV_ERR}} wrong among {{N_DEV_AUTO}} confident answers. That is as consistent with 3% as with 1%. A dial has to show its own error bar and refuse promises its sample cannot support.</li>
+  <li><strong>The mistakes are not spread evenly.</strong> Of {{N_HI_ERR}} sure-and-wrong test answers, {{N_16}} come from one statement.</li>
+</ul>
+<div class="scroll"><table>
+  <thead><tr><th>Statement</th><th>Right, development</th><th>Right, test</th><th>Confident on test</th><th>Of those, wrong</th></tr></thead>
+  <tbody>{{STMT_ROWS}}</tbody>
+</table></div>
+<p>The model reads "return it on request" as "return it when the agreement ends." That weakness was already visible on development, and each statement's score barely moves between the two splits. So the dial should be set per question, not once for everything. For the {{N_SAFE}} statements with a clean development record, {{N_SAFE_HI}} confident test answers contain {{N_SAFE_ERR}} errors. I worked that rule out after seeing the test, so it is a hypothesis to check on fresh data, not a result.</p>
+
 <h2>What did not work</h2>
 <ul>
   <li><strong>Question two, "whose fault is it," fails as asked.</strong> Of {{FL_ALL}} wrong readings it answered "neither" for {{FL_MISS}}. The signal is there in the probabilities, but it adds nothing question one does not already give. I would drop it.</li>
@@ -166,7 +191,7 @@ li { margin-bottom: 0.55rem; }
 <h2>What this does not show</h2>
 <ul>
   <li>The headline numbers come from a constructed set. Corruptions I invented are easier than mistakes nobody anticipated. The real-reading sample is 42 cases.</li>
-  <li>One field, revenue, in one document type. Nothing here is an invoice or a ledger.</li>
+  <li>Annual reports and NDAs. Nothing here is an invoice, a purchase order or a ledger.</li>
   <li>The labels for the real readings and the audit passages are mine alone. You should spot-check them.</li>
   <li>Both models were asked with wording I wrote while looking at the 4B's dev answers. The 9B got no wording of its own.</li>
 </ul>
