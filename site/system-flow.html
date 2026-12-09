@@ -1,0 +1,654 @@
+<title>The Escalation Gate</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a numbered vertical spine of pipeline stages, then the gate's three bands, then the two instruments that sit on top. */
+:root {
+  --paper: #F6F3ED;
+  --raised: #FCFAF6;
+  --ink: #1F1C18;
+  --ink-2: #534C43;
+  --ink-3: #8B8278;
+  --rule: #DFD8CC;
+  --accent: #2E4B6B;
+  --accent-soft: #E4EAF2;
+  --certain: #466B4D;
+  --judge: #8A6826;
+  --stop: #8C3A32;
+  --serif: "Spectral", Georgia, "Times New Roman", serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #14120F;
+    --raised: #1C1915;
+    --ink: #F0EBE1;
+    --ink-2: #B9B1A5;
+    --ink-3: #7F776C;
+    --rule: #332E27;
+    --accent: #93B6DB;
+    --accent-soft: #1D2935;
+    --certain: #8FBF96;
+    --judge: #D8B066;
+    --stop: #DD8C82;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #14120F;
+  --raised: #1C1915;
+  --ink: #F0EBE1;
+  --ink-2: #B9B1A5;
+  --ink-3: #7F776C;
+  --rule: #332E27;
+  --accent: #93B6DB;
+  --accent-soft: #1D2935;
+  --certain: #8FBF96;
+  --judge: #D8B066;
+  --stop: #DD8C82;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 3.5rem 5rem;
+}
+h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  margin: 0 0 1rem;
+  text-wrap: balance;
+}
+.standfirst {
+  font-family: var(--serif);
+  font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 34em;
+  margin: 0 0 0.75rem;
+}
+.standfirst em { color: var(--ink); font-style: italic; }
+.meta {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-3);
+  margin: 0 0 2.75rem;
+}
+h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
+  margin: 3.5rem 0 0.4rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--rule);
+}
+h2 .num {
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+}
+.lede { color: var(--ink-2); max-width: 36em; margin: 0 0 1.75rem; }
+
+/* ---- the spine ---- */
+.spine { display: flex; flex-direction: column; gap: 0; }
+.stage {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  gap: 1.25rem;
+  position: relative;
+  padding-bottom: 1.5rem;
+}
+.stage:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 1.3rem;
+  top: 2.6rem;
+  bottom: 0;
+  width: 1px;
+  background: var(--rule);
+}
+.pip {
+  width: 2.6rem; height: 2.6rem;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: var(--sans);
+  font-size: 0.85rem; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--rule);
+  background: var(--raised);
+  color: var(--ink-3);
+  position: relative; z-index: 1;
+}
+.stage[data-kind="judge"] .pip {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.body { min-width: 0; padding-top: 0.3rem; }
+.stage h3 {
+  font-family: var(--serif);
+  font-size: 1.12rem; font-weight: 600;
+  margin: 0 0 0.15rem;
+}
+.tag {
+  display: inline-block;
+  font-size: 0.66rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  padding: 0.14rem 0.45rem;
+  border-radius: 2px;
+  margin-bottom: 0.6rem;
+}
+.tag.det { color: var(--certain); border: 1px solid var(--certain); }
+.tag.jud { color: var(--judge); border: 1px solid var(--judge); }
+.stage p { margin: 0 0 0.75rem; color: var(--ink-2); max-width: 40em; }
+.io {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.6rem;
+  font-size: 0.82rem;
+}
+.io > div {
+  min-width: 0;
+  border-left: 2px solid var(--rule);
+  padding-left: 0.7rem;
+}
+.stage[data-kind="judge"] .io > div { border-left-color: var(--accent); }
+.io .k {
+  font-size: 0.64rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.09em;
+  color: var(--ink-3);
+  display: block;
+}
+.io .v { color: var(--ink-2); }
+code {
+  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+  font-size: 0.88em;
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 0.05em 0.3em;
+}
+
+/* ---- the question schema ---- */
+.schema {
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 1rem 1.1rem;
+  margin-top: 0.9rem;
+  overflow-x: auto;
+}
+table { border-collapse: collapse; width: 100%; font-size: 0.82rem; }
+.schema th {
+  text-align: left;
+  font-size: 0.64rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.09em;
+  color: var(--ink-3);
+  padding: 0 0.9rem 0.5rem 0;
+  white-space: nowrap;
+}
+.schema td {
+  padding: 0.35rem 0.9rem 0.35rem 0;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-2);
+  vertical-align: top;
+}
+.schema td:first-child { color: var(--ink); white-space: nowrap; }
+.schema td code { background: none; border: none; padding: 0; color: var(--accent); }
+
+/* ---- gate bands ---- */
+.bands { display: flex; flex-direction: column; gap: 0.7rem; }
+.band {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 1.1rem;
+  align-items: start;
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-left-width: 3px;
+  border-radius: 3px;
+  padding: 0.9rem 1.1rem;
+}
+.band.act { border-left-color: var(--certain); }
+.band.ask { border-left-color: var(--judge); }
+.band.esc { border-left-color: var(--stop); }
+.band .rng {
+  font-family: var(--sans);
+  font-size: 0.8rem; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.band.act .rng { color: var(--certain); }
+.band.ask .rng { color: var(--judge); }
+.band.esc .rng { color: var(--stop); }
+.band .what { min-width: 0; }
+.band strong { font-weight: 600; display: block; margin-bottom: 0.1rem; }
+.band span { color: var(--ink-2); font-size: 0.88rem; }
+
+/* ---- rules ---- */
+.rules { display: grid; gap: 1.1rem; margin-top: 0.5rem; }
+.rule-item {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr;
+  gap: 0.9rem;
+  align-items: start;
+}
+.rule-item .mk {
+  font-family: var(--serif);
+  font-size: 1.4rem; font-weight: 600;
+  color: var(--accent);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.rule-item p { margin: 0; color: var(--ink-2); }
+.rule-item strong { color: var(--ink); font-weight: 600; }
+
+/* ---- the dial ---- */
+.dial {
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 1.4rem;
+  margin-top: 0.5rem;
+}
+.dial-head {
+  display: flex; flex-wrap: wrap; gap: 0.5rem 1rem;
+  align-items: baseline; justify-content: space-between;
+  margin-bottom: 1.1rem;
+}
+.dial-head .lbl {
+  font-size: 0.68rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.09em;
+  color: var(--ink-3);
+}
+.dial-head output {
+  font-family: var(--serif);
+  font-size: 1.9rem; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  line-height: 1;
+}
+input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0 0 0.3rem; }
+.ticks {
+  display: flex; justify-content: space-between;
+  font-size: 0.68rem; color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 1.4rem;
+}
+.readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 1rem 1.3rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 1.2rem;
+}
+.readout > div { min-width: 0; }
+.readout .k {
+  font-size: 0.64rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.09em;
+  color: var(--ink-3);
+  display: block; margin-bottom: 0.25rem;
+}
+.readout .n {
+  font-family: var(--serif);
+  font-size: 1.5rem; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  display: block;
+}
+.readout .u { font-size: 0.74rem; color: var(--ink-3); }
+.readout .miss .n { color: var(--stop); }
+.illus {
+  font-size: 0.74rem;
+  color: var(--ink-3);
+  margin: 1.1rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+}
+
+/* ---- reliability ---- */
+.rel {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) 1fr;
+  gap: 1.75rem;
+  align-items: start;
+  margin-top: 0.5rem;
+}
+.rel figure { margin: 0; min-width: 0; }
+.rel svg { width: 100%; height: auto; max-width: 100%; display: block; }
+.rel figcaption {
+  font-size: 0.74rem; color: var(--ink-3);
+  margin-top: 0.5rem;
+}
+.rel p { margin: 0 0 0.9rem; color: var(--ink-2); }
+
+/* ---- ledger of what exists ---- */
+.ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+.ledger section { min-width: 0; }
+.ledger h4 {
+  font-size: 0.68rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.09em;
+  color: var(--ink-3);
+  margin: 0 0 0.7rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--rule);
+}
+.ledger ul { margin: 0; padding: 0; list-style: none; }
+.ledger li {
+  font-size: 0.88rem;
+  color: var(--ink-2);
+  padding: 0.35rem 0;
+  display: grid;
+  grid-template-columns: 1rem 1fr;
+  gap: 0.5rem;
+}
+.ledger li::before { content: "·"; color: var(--accent); font-weight: 600; }
+.ledger .have li::before { content: "✓"; font-size: 0.75rem; color: var(--certain); }
+.ledger .need li::before { content: "+"; color: var(--judge); }
+
+footer {
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.78rem;
+  color: var(--ink-3);
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 560px) {
+  .band { grid-template-columns: 1fr; gap: 0.4rem; }
+  .rel { grid-template-columns: 1fr; }
+  .stage { grid-template-columns: 2rem 1fr; gap: 0.9rem; }
+  .pip { width: 2rem; height: 2rem; font-size: 0.75rem; }
+  .stage:not(:last-child)::before { left: 1rem; top: 2rem; }
+}
+</style>
+
+<div class="wrap">
+
+<h1>The Escalation Gate</h1>
+<p class="standfirst">Deterministic checks decide everything they can. A System One model answers only what is left, as a typed value with a calibrated probability. The operator sets the threshold, and <em>nothing in the path ever writes a sentence.</em></p>
+<p class="meta">System flow · Zamp application · December 2026</p>
+
+<h2><span class="num">The pipeline</span>Six stages, one of them judges</h2>
+<p class="lede">Each stage declares what it takes and what it returns. Only stage four is allowed an opinion, and its opinion is a number drawn from a set defined in advance.</p>
+
+<div class="spine">
+
+  <div class="stage" data-kind="det">
+    <div class="pip">1</div>
+    <div class="body">
+      <h3>Extract</h3>
+      <span class="tag det">Deterministic</span>
+      <p>PyMuPDF word bounding boxes, grouped into visual rows by vertical centre and ordered left to right. Reads figures off a primary statement row rather than the flattened text stream, so a label and its number are known to share a line.</p>
+      <div class="io">
+        <div><span class="k">In</span><span class="v">A filed PDF</span></div>
+        <div><span class="k">Out</span><span class="v">Figures, each with its page and its declared scale (lakh, crore, thousand)</span></div>
+        <div><span class="k">Judges</span><span class="v">Nothing. Reports what is printed where.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" data-kind="det">
+    <div class="pip">2</div>
+    <div class="body">
+      <h3>Check</h3>
+      <span class="tag det">Deterministic</span>
+      <p>Arithmetic, required fields, duplicates, thresholds, date logic, authority limits. Each check returns a fact that either holds or does not. Anything a check can settle, the model never sees.</p>
+      <div class="io">
+        <div><span class="k">In</span><span class="v">Extracted figures plus the surrounding text</span></div>
+        <div><span class="k">Out</span><span class="v">A list of checks run, and which failed</span></div>
+        <div><span class="k">Judges</span><span class="v">Nothing. A total adds up or it does not.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" data-kind="det">
+    <div class="pip">3</div>
+    <div class="body">
+      <h3>Assemble the case</h3>
+      <span class="tag det">Deterministic</span>
+      <p>Pack a bounded state: the figures, the failed checks, the amount at stake, the deadline, the statute or policy in question. Every element carries the page it came from. This is the input the model is handed, and it is the only thing it sees.</p>
+      <div class="io">
+        <div><span class="k">In</span><span class="v">Figures and check results</span></div>
+        <div><span class="k">Out</span><span class="v">One typed case record, fully traceable</span></div>
+        <div><span class="k">Judges</span><span class="v">Nothing. Packing, not reasoning.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" data-kind="judge">
+    <div class="pip">4</div>
+    <div class="body">
+      <h3>Decide</h3>
+      <span class="tag jud">The one judgment</span>
+      <p>One call to a System One model. Every question answered in a single non-autoregressive pass, each as a typed value with a calibrated probability. No prose is produced, so there is no sentence in which a figure could be invented.</p>
+      <div class="schema">
+        <table>
+          <thead><tr><th>Question</th><th>Type</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td>needs_human</td><td><code>boolean</code></td><td>true or false, with a probability</td></tr>
+            <tr><td>problem_class</td><td><code>choice</code></td><td>arithmetic · authority · policy · duplicate · unreadable · none</td></tr>
+            <tr><td>severity</td><td><code>score</code></td><td>an ordered level, 1 to 5</td></tr>
+            <tr><td>reviewer_role</td><td><code>choice</code></td><td>clerk · controller · CFO · auditor</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="io" style="margin-top:0.9rem">
+        <div><span class="k">In</span><span class="v">The assembled case</span></div>
+        <div><span class="k">Out</span><span class="v">Four typed answers, four probabilities</span></div>
+        <div><span class="k">Judges</span><span class="v">Only what a rule could not. Never a figure.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" data-kind="det">
+    <div class="pip">5</div>
+    <div class="body">
+      <h3>Gate</h3>
+      <span class="tag det">Deterministic</span>
+      <p>Compare the probability against the threshold the operator set. Three outcomes, not two. Hard rules sit above the model here: an amount over an authority limit escalates whatever the probability says.</p>
+      <div class="io">
+        <div><span class="k">In</span><span class="v">Typed answers, probabilities, the threshold in force</span></div>
+        <div><span class="k">Out</span><span class="v">Act alone, gather more, or escalate to a named role</span></div>
+        <div><span class="k">Judges</span><span class="v">Nothing. Arithmetic on a number.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" data-kind="det">
+    <div class="pip">6</div>
+    <div class="body">
+      <h3>Log</h3>
+      <span class="tag det">Deterministic</span>
+      <p>Every figure with its page, every check and its result, every question asked, every typed answer and its probability, the threshold in force, and the decision taken. A reviewer reconstructs the whole decision from the log alone, without relying on any summary the agent wrote about itself. It cannot write one.</p>
+      <div class="io">
+        <div><span class="k">In</span><span class="v">Everything above</span></div>
+        <div><span class="k">Out</span><span class="v">One append-only record per case</span></div>
+        <div><span class="k">Judges</span><span class="v">Nothing. It is the evidence.</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<h2><span class="num">Stage five, in detail</span>Three bands, not a cliff</h2>
+<p class="lede">A hard-coded materiality floor gives two outcomes and no way to tune them. A probability gives three, and the middle band is capability the current engine does not have.</p>
+<div class="bands">
+  <div class="band act">
+    <div class="rng">p &lt; 0.15</div>
+    <div class="what"><strong>Act alone</strong><span>The agent completes the case and logs it. No human time spent.</span></div>
+  </div>
+  <div class="band ask">
+    <div class="rng">0.15 – 0.70</div>
+    <div class="what"><strong>Gather more first</strong><span>Fetch the missing document, pull the prior period, re-read the note, then ask again. Only if it stays in the band does a human see it. This band is where review hours are actually saved.</span></div>
+  </div>
+  <div class="band esc">
+    <div class="rng">p &gt; 0.70</div>
+    <div class="what"><strong>Escalate</strong><span>Goes to the named role with the assembled evidence and one specific decision to make. Never a summary, never an open question.</span></div>
+  </div>
+</div>
+
+<h2><span class="num">Operator control</span>One dial, and what it costs</h2>
+<p class="lede">This is the product surface. A finance leader does not want to be told the agent is accurate. They want to set their own tolerance and see the bill.</p>
+
+<div class="dial">
+  <div class="dial-head">
+    <span class="lbl">Escalate when probability exceeds</span>
+    <output id="out" for="thr">0.70</output>
+  </div>
+  <input type="range" id="thr" min="50" max="95" value="70" step="1" aria-label="Escalation threshold">
+  <div class="ticks"><span>0.50 · cautious</span><span>0.95 · lean</span></div>
+  <div class="readout">
+    <div><span class="k">Escalated</span><span class="n" id="esc">—</span><span class="u">of 1,000 cases a week</span></div>
+    <div><span class="k">False alarms</span><span class="n" id="fa">—</span><span class="u">per 100 escalations</span></div>
+    <div class="miss"><span class="k">Real problems missed</span><span class="n" id="ms">—</span><span class="u">of 80 a week</span></div>
+    <div><span class="k">Review time</span><span class="n" id="hr">—</span><span class="u">hours a week</span></div>
+    <div><span class="k">Value unreviewed</span><span class="n" id="rs">—</span><span class="u">lakh a week</span></div>
+  </div>
+  <p class="illus">Figures here are illustrative, to show what the dial controls. They are not measured results. Producing the real curve is the first build step, and until it exists this panel proves nothing.</p>
+</div>
+
+<h2><span class="num">What makes it credible</span>The calibration harness</h2>
+<div class="rel">
+  <figure>
+    <svg viewBox="0 0 220 220" role="img" aria-label="A reliability diagram: predicted probability against observed frequency, with a diagonal line of perfect calibration.">
+      <line x1="38" y1="12" x2="38" y2="182" stroke="currentColor" stroke-width="1" opacity="0.28"/>
+      <line x1="38" y1="182" x2="208" y2="182" stroke="currentColor" stroke-width="1" opacity="0.28"/>
+      <line x1="38" y1="182" x2="208" y2="12" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
+      <polyline points="38,178 72,151 106,116 140,80 174,48 208,16" fill="none" stroke="var(--accent)" stroke-width="2"/>
+      <circle cx="72" cy="151" r="3" fill="var(--accent)"/>
+      <circle cx="106" cy="116" r="3" fill="var(--accent)"/>
+      <circle cx="140" cy="80" r="3" fill="var(--accent)"/>
+      <circle cx="174" cy="48" r="3" fill="var(--accent)"/>
+      <text x="38" y="199" font-size="9" fill="currentColor" opacity="0.65" font-family="Inter, sans-serif">0</text>
+      <text x="196" y="199" font-size="9" fill="currentColor" opacity="0.65" font-family="Inter, sans-serif">1.0</text>
+      <text x="120" y="213" font-size="9" fill="currentColor" opacity="0.65" text-anchor="middle" font-family="Inter, sans-serif">predicted</text>
+      <text x="26" y="186" font-size="9" fill="currentColor" opacity="0.65" text-anchor="end" font-family="Inter, sans-serif">0</text>
+      <text x="26" y="18" font-size="9" fill="currentColor" opacity="0.65" text-anchor="end" font-family="Inter, sans-serif">1.0</text>
+    </svg>
+    <figcaption>Shape of the output, not a result. The dashed diagonal is perfect calibration.</figcaption>
+  </figure>
+  <div>
+    <p>The dial only means something if the probabilities are real. If the model says 0.80 and is right four times in five, the operator can reason about their own risk. If it says 0.80 and is right half the time, the dial is a lie with a decimal point on it.</p>
+    <p>So the first thing built is not the gate. It is a labelled set of cases, run through the pipeline, with predicted probability plotted against observed frequency. That diagram is the whole claim, and it is the one thing no competitor pitch will have.</p>
+    <p>The vendor's own calibration numbers are worth nothing here. One preprint tested Jev zero-shot across 37 generic datasets. Nobody has measured it on Indian filings with the scale declared per page and the note reference sitting in the first numeric column.</p>
+  </div>
+</div>
+
+<h2><span class="num">Why it is safe to sell</span>Three properties, stated as rules</h2>
+<div class="rules">
+  <div class="rule-item">
+    <span class="mk">1</span>
+    <p><strong>The model is never asked what a rule can answer.</strong> Arithmetic, limits, dates and duplicates belong to stage two. Narrowing the model's job is also what keeps its calibration honest, because a narrow question has a checkable answer.</p>
+  </div>
+  <div class="rule-item">
+    <span class="mk">2</span>
+    <p><strong>The model may raise an escalation and never lower one.</strong> If an amount exceeds an authority limit, a human sees it whatever the probability says. A regulated enterprise cannot buy a system where a model can talk its way past a control.</p>
+  </div>
+  <div class="rule-item">
+    <span class="mk">3</span>
+    <p><strong>No stage in the path produces free text.</strong> Not a rationale, not a summary, not a confidence statement in words. There is nothing to hallucinate a figure into, which is why this does not break the rule the engine was built on.</p>
+  </div>
+</div>
+
+<h2><span class="num">Build position</span>What exists and what is new</h2>
+<div class="ledger">
+  <section class="have">
+    <h4>Already working</h4>
+    <ul>
+      <li>Geometric row reader: revenue off a statement row with page provenance, 1,731 of 3,825 reports</li>
+      <li>Deterministic checks with written-out arithmetic and a refusal verdict</li>
+      <li>Evidence model: every figure carries its page</li>
+      <li>3,825 real filings as the supply of labelling candidates</li>
+      <li>An RTX 3090, which runs Kev-9B at fp16 inside 24 GB</li>
+    </ul>
+  </section>
+  <section class="need">
+    <h4>To build</h4>
+    <ul>
+      <li>Case assembly into a bounded typed state</li>
+      <li>The System One call and its four questions</li>
+      <li>A labelled set, by hand, a few hundred cases</li>
+      <li>The reliability diagram</li>
+      <li>The gate, its three bands, and the authority override</li>
+      <li>The dial as an operating surface</li>
+    </ul>
+  </section>
+</div>
+
+<footer>
+  Jev is TypeSafe AI's hosted System One model, early access from 15 September 2026, quoted at 70 to 500 ms and $0.042 per million input tokens with output free. Kev is Jared Palmer's open-weight equivalent under Apache-2.0, in sizes from 0.8B to 27B, mirroring the same <code>/v1/systemone</code> contract so a local server is a drop-in. Kev runs on the 3090, which is also the answer to a regulated buyer asking where their ledger goes.
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var thr = document.getElementById('thr');
+  if (!thr) return;
+  var out = document.getElementById('out');
+  var f = {
+    esc: document.getElementById('esc'),
+    fa: document.getElementById('fa'),
+    ms: document.getElementById('ms'),
+    hr: document.getElementById('hr'),
+    rs: document.getElementById('rs')
+  };
+
+  var CASES = 1000, TRUE_POS = 80, MINS = 15, AVG_LAKH = 2.4;
+
+  // Illustrative monotone curve. Shows what the dial controls; not measured.
+  // Recall falls and precision rises as the threshold rises; escalation
+  // volume is derived from them, so caught can never exceed escalated.
+  function model(t) {
+    var x = (t - 0.5) / 0.45;                      // 0 at p=0.50, 1 at p=0.95
+    var recall = 0.97 - 0.25 * Math.pow(x, 1.5);
+    var precision = 0.30 + 0.45 * x;
+    var caught = TRUE_POS * recall;
+    var escalated = caught / precision;
+    return {
+      escalated: Math.round(escalated),
+      faPer100: Math.round((1 - precision) * 100),
+      missed: TRUE_POS - caught,
+      hours: (escalated * MINS) / 60,
+      lakh: (TRUE_POS - caught) * AVG_LAKH
+    };
+  }
+
+  function render() {
+    var t = Number(thr.value) / 100;
+    var m = model(t);
+    out.textContent = t.toFixed(2);
+    f.esc.textContent = m.escalated.toLocaleString('en-IN');
+    f.fa.textContent = m.faPer100;
+    f.ms.textContent = m.missed.toFixed(1);
+    f.hr.textContent = m.hours.toFixed(0);
+    f.rs.textContent = m.lakh.toFixed(1);
+  }
+
+  thr.addEventListener('input', render);
+  render();
+})();
+</script>
