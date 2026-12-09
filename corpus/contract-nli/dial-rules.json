@@ -1,0 +1,203 @@
+{
+ "probabilities": "as served",
+ "grid": [
+  0.99,
+  0.4
+ ],
+ "min_accepted": 15,
+ "bound": "one-sided 95% Clopper-Pearson",
+ "rules": {
+  "Q": {
+   "what": "statements with 15 or more confident dev answers and none wrong, automated at confidence 0.9",
+   "promise": 0.02,
+   "thresholds": {
+    "nda-11": 0.9,
+    "nda-18": 0.9,
+    "nda-3": 0.9,
+    "nda-5": 0.9,
+    "nda-7": 0.9
+   }
+  },
+  "global-small-0.02": {
+   "promise": 0.02,
+   "sample": [
+    "dev"
+   ],
+   "contracts": 59,
+   "thresholds": {}
+  },
+  "per-question-small-0.02": {
+   "promise": 0.02,
+   "sample": [
+    "dev"
+   ],
+   "contracts": 59,
+   "thresholds": {}
+  },
+  "global-small-0.05": {
+   "promise": 0.05,
+   "sample": [
+    "dev"
+   ],
+   "contracts": 59,
+   "thresholds": {}
+  },
+  "per-question-small-0.05": {
+   "promise": 0.05,
+   "sample": [
+    "dev"
+   ],
+   "contracts": 59,
+   "thresholds": {
+    "nda-18": 0.4
+   }
+  },
+  "global-small-0.1": {
+   "promise": 0.1,
+   "sample": [
+    "dev"
+   ],
+   "contracts": 59,
+   "thresholds": {
+    "nda-1": 0.84,
+    "nda-10": 0.84,
+    "nda-11": 0.84,
+    "nda-12": 0.84,
+    "nda-13": 0.84,
+    "nda-15": 0.84,
+    "nda-16": 0.84,
+    "nda-17": 0.84,
+    "nda-18": 0.84,
+    "nda-19": 0.84,
+    "nda-2": 0.84,
+    "nda-20": 0.84,
+    "nda-3": 0.84,
+    "nda-4": 0.84,
+    "nda-5": 0.84,
+    "nda-7": 0.84,
+    "nda-8": 0.84
+   }
+  },
+  "per-question-small-0.1": {
+   "promise": 0.1,
+   "sample": [
+    "dev"
+   ],
+   "contracts": 59,
+   "thresholds": {
+    "nda-11": 0.4,
+    "nda-12": 0.49,
+    "nda-18": 0.4,
+    "nda-3": 0.81,
+    "nda-5": 0.82,
+    "nda-8": 0.91
+   }
+  },
+  "global-large-0.02": {
+   "promise": 0.02,
+   "sample": [
+    "dev",
+    "test"
+   ],
+   "contracts": 179,
+   "thresholds": {}
+  },
+  "per-question-large-0.02": {
+   "promise": 0.02,
+   "sample": [
+    "dev",
+    "test"
+   ],
+   "contracts": 179,
+   "thresholds": {
+    "nda-11": 0.73,
+    "nda-18": 0.71
+   }
+  },
+  "global-large-0.05": {
+   "promise": 0.05,
+   "sample": [
+    "dev",
+    "test"
+   ],
+   "contracts": 179,
+   "thresholds": {
+    "nda-1": 0.92,
+    "nda-10": 0.92,
+    "nda-11": 0.92,
+    "nda-12": 0.92,
+    "nda-13": 0.92,
+    "nda-15": 0.92,
+    "nda-16": 0.92,
+    "nda-17": 0.92,
+    "nda-18": 0.92,
+    "nda-19": 0.92,
+    "nda-2": 0.92,
+    "nda-20": 0.92,
+    "nda-3": 0.92,
+    "nda-4": 0.92,
+    "nda-5": 0.92,
+    "nda-7": 0.92,
+    "nda-8": 0.92
+   }
+  },
+  "per-question-large-0.05": {
+   "promise": 0.05,
+   "sample": [
+    "dev",
+    "test"
+   ],
+   "contracts": 179,
+   "thresholds": {
+    "nda-11": 0.4,
+    "nda-18": 0.4,
+    "nda-3": 0.84,
+    "nda-5": 0.77
+   }
+  },
+  "global-large-0.1": {
+   "promise": 0.1,
+   "sample": [
+    "dev",
+    "test"
+   ],
+   "contracts": 179,
+   "thresholds": {
+    "nda-1": 0.82,
+    "nda-10": 0.82,
+    "nda-11": 0.82,
+    "nda-12": 0.82,
+    "nda-13": 0.82,
+    "nda-15": 0.82,
+    "nda-16": 0.82,
+    "nda-17": 0.82,
+    "nda-18": 0.82,
+    "nda-19": 0.82,
+    "nda-2": 0.82,
+    "nda-20": 0.82,
+    "nda-3": 0.82,
+    "nda-4": 0.82,
+    "nda-5": 0.82,
+    "nda-7": 0.82,
+    "nda-8": 0.82
+   }
+  },
+  "per-question-large-0.1": {
+   "promise": 0.1,
+   "sample": [
+    "dev",
+    "test"
+   ],
+   "contracts": 179,
+   "thresholds": {
+    "nda-11": 0.4,
+    "nda-12": 0.4,
+    "nda-18": 0.4,
+    "nda-19": 0.85,
+    "nda-3": 0.76,
+    "nda-5": 0.47,
+    "nda-8": 0.48
+   }
+  }
+ }
+}

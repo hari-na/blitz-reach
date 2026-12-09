@@ -192,10 +192,93 @@ def cmd_score(a):
     if "longer" in rep:
         print("longer contracts, corrected", show(rep["longer"]))
 
+# ---------- the dial, as rules fixed before the train split is read ----------
+import math
+BUDGETS = (0.02, 0.05, 0.10)
+GRID = [round(0.99 - 0.01 * i, 2) for i in range(60)]          # 0.99 down to 0.40
+MIN_ACCEPTED = 15
+
+def upper_bound(errors, n, level=0.95):
+    """One-sided Clopper-Pearson upper bound on an error rate: the largest rate still consistent with the sample."""
+    if n == 0:
+        return 1.0
+    def cdf(p):
+        return sum(math.exp(math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1) + k * math.log(p) + (n - k) * math.log1p(-p)) for k in range(errors + 1))
+    lo, hi = errors / n, 1.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if cdf(mid) > 1 - level: lo = mid
+        else: hi = mid
+    return hi
+
+def scan(conf, right, budget):
+    """Walk the threshold down from 0.99. Skip thresholds that accept too few answers for the bound to
+    be able to meet the budget even with no errors (that depends on counts only, never on outcomes).
+    From the first one that can be tested, keep going while the bound holds and stop at the first break."""
+    need = max(MIN_ACCEPTED, math.ceil(math.log(0.05) / math.log(1 - budget)))
+    held = None
+    for t in GRID:
+        m = conf >= t
+        if m.sum() < need:
+            continue
+        if upper_bound(int((~right[m]).sum()), int(m.sum())) > budget:
+            break
+        held = t
+    return held
+
+def sample(path, splits):
+    parts = [table(path, sp) for sp in splits]
+    doc, key, P, y, chars = (np.concatenate([p[i] for p in parts]) for i in range(5))
+    m = chars <= MAIN_MAX_CHARS
+    return doc[m], key[m], P[m], y[m]
+
+def cmd_rules(a):
+    out = {"probabilities": "as served", "grid": [GRID[0], GRID[-1]], "min_accepted": MIN_ACCEPTED, "bound": "one-sided 95% Clopper-Pearson", "rules": {}}
+    # Q: the rule I guessed at after the test read, written down exactly as guessed.
+    d, k, P, y = sample(a.answers, ["dev"]); conf, right = P.max(1), P.argmax(1) == y
+    q = sorted(s for s in set(k) if ((k == s) & (conf >= 0.9)).sum() >= 15 and not ((k == s) & (conf >= 0.9) & ~right).any())
+    out["rules"]["Q"] = {"what": "statements with 15 or more confident dev answers and none wrong, automated at confidence 0.9", "promise": 0.02,
+                          "thresholds": {s: 0.9 for s in q}}
+    # the same two rules on a small sample and a larger one: one global threshold, or one per statement, each with its error bar
+    for name, splits in (("small", ["dev"]), ("large", ["dev", "test"])):
+        d, k, P, y = sample(a.answers, splits); conf, right = P.max(1), P.argmax(1) == y
+        for b in BUDGETS:
+            g = scan(conf, right, b)
+            out["rules"][f"global-{name}-{b}"] = {"promise": b, "sample": splits, "contracts": int(len(np.unique(d))), "thresholds": {} if g is None else {s: g for s in sorted(set(k))}}
+            per = {s: scan(conf[k == s], right[k == s], b) for s in sorted(set(k))}
+            out["rules"][f"per-question-{name}-{b}"] = {"promise": b, "sample": splits, "contracts": int(len(np.unique(d))), "thresholds": {s: t for s, t in per.items() if t is not None}}
+    a.out.write_text(json.dumps(out, indent=1), encoding="utf-8")
+    for n, r in out["rules"].items():
+        t = r["thresholds"]; print(f'{n:26s} promise {r["promise"]:.0%}  statements {len(t):2d}  thresholds {sorted(set(t.values()))[:6]}')
+
+def cmd_judge(a):
+    rules = json.load(a.rules.open())["rules"]
+    doc, key, P, y = sample(a.answers, [a.split]); conf, right = P.max(1), P.argmax(1) == y
+    ids = np.unique(doc); where = {i: np.flatnonzero(doc == i) for i in ids}; rng = np.random.default_rng(7)
+    draws = [np.concatenate([where[i] for i in rng.choice(ids, len(ids))]) for _ in range(1000)]
+    rep = {"split": a.split, "contracts": int(len(ids)), "decisions": int(len(y)), "accuracy": float(right.mean()), "ece": ece(conf, right), "rules": {}}
+    for name, r in rules.items():
+        thr = np.array([r["thresholds"].get(s, 2.0) for s in key]); m = conf >= thr
+        n, e = int(m.sum()), int((m & ~right).sum())
+        errs = [float((m[ix] & ~right[ix]).sum() / max(1, m[ix].sum())) for ix in draws]
+        per = {s: (int((m & (key == s)).sum()), int((m & ~right & (key == s)).sum())) for s in r["thresholds"]}
+        rep["rules"][name] = {"promise": r["promise"], "statements": len(r["thresholds"]), "automated": n / len(y), "n": n, "errors": e,
+                              "error": e / n if n else None, "error_ci": [float(np.percentile(errs, 2.5)), float(np.percentile(errs, 97.5))] if n else None,
+                              "kept": bool(n and e / n <= r["promise"]),
+                              "statements_over_promise": sorted(s for s, (ns_, es_) in per.items() if ns_ and es_ / ns_ > r["promise"]), "per_statement": per}
+        d = rep["rules"][name]
+        print(f'{name:26s} promise {d["promise"]:.0%}  statements {d["statements"]:2d}  automated {d["automated"]:6.1%}  error ' +
+              (f'{d["error"]:.2%} [{d["error_ci"][0]:.2%}, {d["error_ci"][1]:.2%}]  {"kept" if d["kept"] else "BROKEN"}  over: {d["statements_over_promise"]}' if n else "nothing automated"))
+    if a.json:
+        a.json.write_text(json.dumps(rep, indent=1), encoding="utf-8")
+    print("split", a.split, "contracts", rep["contracts"], "decisions", rep["decisions"], "accuracy", round(rep["accuracy"], 3), "ece", round(rep["ece"], 3))
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(required=True)
     p = sub.add_parser("ask"); p.add_argument("--split", required=True); p.add_argument("--out", type=Path, required=True)
     p.add_argument("--base-url", default="http://127.0.0.1:8008"); p.add_argument("--threads", type=int, default=3); p.add_argument("--limit", type=int, default=10**6); p.set_defaults(f=cmd_ask)
     p = sub.add_parser("fit"); p.add_argument("answers", type=Path); p.add_argument("--out", type=Path, required=True); p.set_defaults(f=cmd_fit)
     p = sub.add_parser("score"); p.add_argument("answers", type=Path); p.add_argument("--split", required=True); p.add_argument("--recal", type=Path); p.add_argument("--json", type=Path); p.set_defaults(f=cmd_score)
+    p = sub.add_parser("rules"); p.add_argument("answers", type=Path); p.add_argument("--out", type=Path, required=True); p.set_defaults(f=cmd_rules)
+    p = sub.add_parser("judge"); p.add_argument("answers", type=Path); p.add_argument("--rules", type=Path, required=True); p.add_argument("--split", required=True); p.add_argument("--json", type=Path); p.set_defaults(f=cmd_judge)
     a = ap.parse_args(); a.f(a)
