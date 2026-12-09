@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One Dial</title>
+<meta name="claude:search" content="An explanation of a product vision for AI agents in back-office finance work. It argues that slow enterprise deployment and customer distrust of AI agents share one cause, that tacit human judgment is the only thing calibrating them, and proposes a tunable confidence threshold the customer sets themselves. Reads as a written memo with warm paper styling, serif headings and pull quotes. Also called a product thesis, a strategy memo, or a vision document.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a single reading column, with the argument's turning points pulled out as full-width statements. */
+:root {
+  --paper: #F6F3ED;
+  --raised: #FCFAF6;
+  --ink: #1F1C18;
+  --ink-2: #534C43;
+  --ink-3: #8B8278;
+  --rule: #DFD8CC;
+  --accent: #2E4B6B;
+  --accent-soft: #E4EAF2;
+  --certain: #466B4D;
+  --judge: #8A6826;
+  --stop: #8C3A32;
+  --serif: "Spectral", Georgia, "Times New Roman", serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #14120F; --raised: #1C1915; --ink: #F0EBE1; --ink-2: #B9B1A5;
+    --ink-3: #7F776C; --rule: #332E27; --accent: #93B6DB; --accent-soft: #1D2935;
+    --certain: #8FBF96; --judge: #D8B066; --stop: #DD8C82;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #14120F; --raised: #1C1915; --ink: #F0EBE1; --ink-2: #B9B1A5;
+  --ink-3: #7F776C; --rule: #332E27; --accent: #93B6DB; --accent-soft: #1D2935;
+  --certain: #8FBF96; --judge: #D8B066; --stop: #DD8C82;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 3.5rem 5rem;
+}
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 0.7rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--ink-3);
+  margin: 0 0 1.1rem;
+}
+h1 {
+  font-weight: 600;
+  font-size: clamp(2.4rem, 9vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  margin: 0 0 1.3rem;
+  text-wrap: balance;
+}
+.thesis {
+  font-size: clamp(1.15rem, 3vw, 1.45rem);
+  line-height: 1.48;
+  color: var(--ink-2);
+  margin: 0 0 1rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.thesis strong { color: var(--ink); font-weight: 600; }
+
+h2 {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  margin: 3.25rem 0 1.1rem;
+}
+h3 {
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.9rem;
+  text-wrap: balance;
+}
+p { margin: 0 0 1.15rem; }
+p.last { margin-bottom: 0; }
+em { font-style: italic; }
+strong { font-weight: 600; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+/* turning points */
+.turn {
+  margin: 2.5rem 0;
+  padding: 0 0 0 1.4rem;
+  border-left: 3px solid var(--accent);
+  font-size: clamp(1.3rem, 4vw, 1.8rem);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.turn.quiet {
+  border-left-color: var(--rule);
+  font-size: clamp(1.1rem, 3vw, 1.3rem);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--ink-2);
+}
+.turn cite {
+  display: block;
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-top: 0.7rem;
+}
+
+/* the two faces */
+.faces {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 2rem 0 0;
+}
+.faces > div {
+  min-width: 0;
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 1.1rem 1.2rem;
+}
+.faces h4 {
+  font-family: var(--sans);
+  font-size: 0.66rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.09em;
+  color: var(--ink-3);
+  margin: 0 0 0.5rem;
+}
+.faces p { font-size: 0.95rem; line-height: 1.55; margin: 0; color: var(--ink-2); }
+.converge {
+  text-align: center;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0.9rem 0;
+}
+.same {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  padding: 1.1rem 1.3rem;
+  margin-bottom: 1.15rem;
+}
+.same p { margin: 0; font-size: 1.1rem; font-weight: 600; line-height: 1.4; }
+
+/* phases */
+.phases { display: grid; gap: 0; margin: 1.5rem 0 0; }
+.phase {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 1.3rem;
+  padding: 1.2rem 0;
+  border-top: 1px solid var(--rule);
+}
+.phase:last-child { border-bottom: 1px solid var(--rule); }
+.phase .n {
+  font-family: var(--sans);
+  font-size: 0.68rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--accent);
+  padding-top: 0.35rem;
+}
+.phase .c { min-width: 0; }
+.phase h4 { font-size: 1.12rem; font-weight: 600; margin: 0 0 0.35rem; }
+.phase p { font-size: 0.97rem; line-height: 1.58; margin: 0; color: var(--ink-2); }
+
+/* bets */
+.bets { display: grid; gap: 1.3rem; margin-top: 1.5rem; }
+.bet { display: grid; grid-template-columns: 1.6rem 1fr; gap: 1rem; align-items: start; }
+.bet .mk {
+  font-size: 1.35rem; font-weight: 600; line-height: 1.15;
+  color: var(--stop);
+  font-variant-numeric: tabular-nums;
+}
+.bet .c { min-width: 0; }
+.bet h4 { font-size: 1.05rem; font-weight: 600; margin: 0 0 0.3rem; }
+.bet p { font-size: 0.97rem; line-height: 1.58; margin: 0; color: var(--ink-2); }
+
+.aside {
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 1.2rem 1.3rem;
+  margin: 2rem 0;
+  font-size: 0.97rem;
+  line-height: 1.6;
+}
+.aside p { margin: 0 0 0.7rem; color: var(--ink-2); }
+.aside p:last-child { margin: 0; }
+.aside .k {
+  font-family: var(--sans);
+  font-size: 0.66rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.09em;
+  color: var(--ink-3);
+  display: block;
+  margin-bottom: 0.6rem;
+}
+
+footer {
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+footer p { margin: 0 0 0.6rem; }
+footer p:last-child { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 540px) {
+  .faces { grid-template-columns: 1fr; }
+  .phase { grid-template-columns: 1fr; gap: 0.4rem; }
+  .phase .n { padding-top: 0; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<p class="eyebrow">Product vision · Zamp</p>
+<h1>One Dial</h1>
+<p class="thesis">Zamp's agents are calibrated by people, not by instruments. <strong>That single fact explains both why a deployment takes four months and why customers hesitate to buy.</strong> Until three months ago there was no part you could build the instrument out of. Now there is.</p>
+
+<h2>The problem</h2>
+<h3>The expert is the instrument</h3>
+
+<p>Zamp says of itself that automating a single process takes four to six months of scarce engineering resources, and that fragile agents need constant engineering support even after they go live. Their answer is to embed their own experts with the customer until the agent runs in production.</p>
+
+<p>So what are those experts doing for four months? Some of it is plumbing: systems to connect, formats to learn, a legacy terminal to drive. But the expensive part is deciding, exception by exception, <em>what the agent may do alone and what a human must see.</em></p>
+
+<p>That judgment is tacit. It cannot be written down as rules, because the hard cases are precisely the ones rules do not cover. So it gets tuned by hand, per customer, by the scarcest people in the company. And because it lives in those people, it has to be rebuilt from scratch for the next customer.</p>
+
+<p>Now look at the same thing from the other side of the table.</p>
+
+<div class="faces">
+  <div>
+    <h4>What Zamp experiences</h4>
+    <p>Four to six months per process, because somebody has to encode judgment that nobody can write down. The constraint is expert attention, and it does not scale with headcount.</p>
+  </div>
+  <div>
+    <h4>What the customer experiences</h4>
+    <p>An offer to automate 80% of approvals, with no way to know which 80%, what happens to the rest, or what it costs them when the agent gets one wrong. So they hesitate.</p>
+  </div>
+</div>
+<p class="converge">↓ one cause ↓</p>
+<div class="same">
+  <p>Nobody can state the agent's accuracy in advance, as a number the customer chooses. So trust has to be carried in by a person.</p>
+</div>
+
+<p>This is what my interviews kept landing on and I kept mis-reading. Four finance owners, and not one of them described a missing feature. They described not knowing. I went looking for a product gap and found an epistemics gap, and then spent weeks building a lead scoring tool, which answers a different question entirely.</p>
+
+<h2>Why it stayed unsolved</h2>
+<h3>You cannot build an instrument out of prose</h3>
+
+<p>Until very recently the only component available for a judgment call was a text-generating model. And an LLM can absolutely make the call. The trouble is the form the answer arrives in.</p>
+
+<p>A figure inside a generated sentence can be invented, and nothing in the sentence tells you which. A confidence inside a generated sentence is a word that sounds like a probability rather than being one: a model writing "I am 90% confident" has not measured anything. And none of it can be thresholded, measured against outcomes, or tuned.</p>
+
+<p class="turn">So the reason deployment is expert-led is not organizational. It is that no part in the stack could produce a number anyone could trust.</p>
+
+<p>Which means the expert is not a stopgap Zamp will grow out of. They are load-bearing, structurally, for as long as every component speaks in prose.</p>
+
+<h2>The solution</h2>
+<h3>A part that returns a number instead of a sentence</h3>
+
+<p>In September TypeSafe shipped Jev. A few weeks later Jared Palmer shipped Kev, open weight and self-hostable. They are a new category, called System One models, and the thing that matters about them is what they refuse to do: <strong>they generate no text at all.</strong></p>
+
+<p>You hand one a state and a set of typed questions. It returns typed answers with calibrated probabilities, all in a single pass, in under half a second, at close to no cost. Does this need a human, as a boolean with a probability. What kind of problem, as a choice from a set you defined. How severe, as a score. Who should see it, as a choice.</p>
+
+<p>Nothing is generated, so there is no sentence for a figure to be invented inside. And the probability was trained to be a probability, which means you can threshold on it, measure it against what actually happened, and tune it.</p>
+
+<p>That is the part the instrument is made of.</p>
+
+<h3>What you build with it</h3>
+
+<p>Deterministic code keeps everything that can be checked: arithmetic, authority limits, dates, duplicates. A total adds up or it does not, and a model should never be asked. The System One model is asked only the questions that genuinely need judgment, and only ever as typed values. Then a threshold decides what reaches a human.</p>
+
+<p>And here is the part that turns a pipeline into a product. <strong>The customer sets that threshold.</strong></p>
+
+<p>They say: I accept one false alarm in twenty. Or: I accept missing one real problem in a hundred. And the system answers in their own units, what that costs in review hours a week and what it leaves exposed in rupees.</p>
+
+<p class="turn">The dial is the instrument. It takes the judgment out of the expert's head and hands it to the customer as a number they own.</p>
+
+<p>That is also the answer to trust, and it is not the answer I expected. Trust does not come from telling a finance lead the agent is accurate. It comes from letting them choose how wrong they are willing to let it be, and showing them the bill either way. The ones I spoke to did not want reassurance. They wanted the dial.</p>
+
+<div class="aside">
+  <span class="k">Where this puts the product in a year</span>
+  <p>The customer sets their own risk tolerance and sees the cost, instead of trusting Zamp's experts to tune it.</p>
+  <p>Which attacks the four-month deployment at its actual cause rather than its symptoms. You do not make expert-led deployment faster by hiring more experts. You make it unnecessary by giving the customer the instrument the expert was standing in for.</p>
+</div>
+
+<h2>How we build it</h2>
+<h3>The gate is not the first thing</h3>
+
+<p>The order here matters more than it looks, because the whole argument rests on one empirical claim that we have not yet tested.</p>
+
+<div class="phases">
+  <div class="phase">
+    <div class="n">First</div>
+    <div class="c">
+      <h4>Prove the probabilities are real</h4>
+      <p>A few hundred real cases, labeled by hand, run through the pipeline, with predicted probability plotted against what actually turned out to be true. If the model says 0.8 and is right four times in five, the dial means something. If it says 0.8 and is right half the time, the dial is a lie with a decimal point on it, and the whole thesis dies here. Kev runs locally on the 3090, so this costs labeling time and nothing else.</p>
+    </div>
+  </div>
+  <div class="phase">
+    <div class="n">Then</div>
+    <div class="c">
+      <h4>The gate itself</h4>
+      <p>Three outcomes rather than two: act alone, go gather more evidence and ask again, or escalate to a named person with one specific decision to make. Plus the rule that protects it: a hard limit can force an escalation, and the model is never allowed to call one off. Plus the log, where every figure carries the page it came from.</p>
+    </div>
+  </div>
+  <div class="phase">
+    <div class="n">Last</div>
+    <div class="c">
+      <h4>The dial</h4>
+      <p>The operating surface. The thing a customer actually touches, and the only part of this that looks like a product.</p>
+    </div>
+  </div>
+</div>
+
+<p style="margin-top:1.5rem">Most of the unglamorous half already exists: the extractor that reads figures off a statement row and remembers which page it read them from, the deterministic checks with their arithmetic written out, the refusal verdict, 3,825 real filings to label against, and the GPU that makes a self-hosted answer credible to a regulated buyer.</p>
+
+<p><a href="https://claude.ai/artifact/DiTwLuKY51BqzTwdRSTsum">The full stage-by-stage flow is here</a>, including the dial as a working control.</p>
+
+<h2>What this bets on</h2>
+<h3>Three ways it could be wrong</h3>
+
+<div class="bets">
+  <div class="bet">
+    <span class="mk">1</span>
+    <div class="c">
+      <h4>The model category is three months old</h4>
+      <p>Building a thesis on something this new reads either as current or as chasing a shiny object. What separates the two is whether the argument survives swapping the model out, and this one does: the claim is that calibrated typed decisions should gate human escalation. Jev and Kev are just the first parts that make it practical.</p>
+    </div>
+  </div>
+  <div class="bet">
+    <span class="mk">2</span>
+    <div class="c">
+      <h4>Calibration on this domain is unmeasured</h4>
+      <p>The vendor's own numbers are worth nothing to us, and the one independent study is a preprint on generic datasets. Nobody has measured it on filings where the scale is declared per page and a note reference sits in the first numeric column. It could be badly calibrated here. That is a one-day test and it is deliberately first.</p>
+    </div>
+  </div>
+  <div class="bet">
+    <span class="mk">3</span>
+    <div class="c">
+      <h4>I am inferring how Zamp gates escalation today</h4>
+      <p>I read it off their published architecture, not their code. If they already calibrate well internally, the diagnosis lands naive. What protects it is that the proposal is not that their gate is broken, it is that the customer should be holding the dial. Given their delivery model is expert-led by design, a customer-facing calibration surface is almost certainly not something they have.</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>Jev: TypeSafe AI, early access from 15 September 2026. Non-autoregressive, returns boolean, choice and score answers with calibrated probabilities. 70 to 500 ms quoted, $0.042 per million input tokens with output free.</p>
+  <p>Kev: Jared Palmer, Apache-2.0, sizes 0.8B through 27B, mirrors the same <code>/v1/systemone</code> contract so a local server is a drop-in replacement. Kev-9B at fp16 fits inside the 3090's 24 GB, which is the answer when a regulated buyer asks where their ledger goes.</p>
+</footer>
+
+</div>
+</body>
+</html>

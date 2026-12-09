@@ -117,18 +117,10 @@ gate is broken, I am saying the customer should hold the dial. Given their model
 is expert-led by design, a customer-facing calibration surface is almost
 certainly not something they have.
 
-## The two minutes
+## Not a script
 
-- 0:00 to 0:30, what I found. I called finance owners expecting a feature gap
-  and found a trust gap.
-- 0:30 to 1:00, the reframe. Trust and the deployment bottleneck are one
-  problem, and the cause is that no part of the stack produced a trustworthy
-  number.
-- 1:00 to 1:40, the build. The dial moving, and the reliability diagram behind
-  it.
-- 1:40 to 2:00, the vision sentence.
+This is the vision, for Hari to judge. It is not a recording plan, and the
+earlier version of this file wrongly ended with one. How it gets presented is a
+separate question and comes later.
 
-Answer the obvious question before it is asked: I used Indian filings because
-they are the hardest messy financial documents available legally, and because
-demonstrating calibration on synthetic data is self-defeating. You cannot prove
-your probabilities are honest against a generator you tuned yourself.
+Published as a page: https://claude.ai/artifact/QwF64zCMUvC9fNvQ3QLjpg
