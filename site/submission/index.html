@@ -146,39 +146,41 @@ footer.col { margin-top: 4rem; padding-top: 1.3rem; padding-bottom: 4rem; border
 
 <div class="col hero">
   <p class="eyebrow">Hari Narayanan, for the AI Product Manager role at Zamp</p>
-  <h1>Your AI does the work. <em>How much of it is right?</em></h1>
-  <p class="lede">Zamp's agents can run a whole back-office job. This is a layer on top that says how much to trust each piece of that work, and shows that its word is good.</p>
+  <h1>The AI does 80% of the work. <em>Who draws the line?</em></h1>
+  <p class="lede">Zamp's agents finish most of a back-office job alone and send the rest to a person. This is a way to draw that line with evidence, and to move it.</p>
 </div>
 
 <section class="col">
-  <h2>The part the number does not show</h2>
-  <p class="dropcap">Zamp's homepage says it cut Instacart's invoice approval time from two weeks to two days and automated 80% of the manual work. I believe it. Think of the AI as a new employee. Out of 100 invoices it handles 80 alone and passes 20 to a person.</p>
-  <div class="hundred" role="img" aria-label="One hundred squares. Eighty are filled: handled alone. Twenty are outlined: sent to a person.">
+  <h2>Every automation has a line</h2>
+  <p class="dropcap">Zamp's homepage says it cut Instacart's invoice approval time from two weeks to two days and automated 80% of the manual work. Take that as given. Out of 100 invoices, the AI finishes 80 alone, correctly, and 20 go to a person.</p>
+  <div class="hundred" role="img" aria-label="One hundred squares. Eighty are filled: finished by the AI alone. Twenty are outlined: sent to a person.">
     <div class="cells" id="cells"></div>
     <div class="key">
-      <span><b>80</b><i></i>handled alone. Nobody looks at these.</span>
+      <span><b>80</b><i></i>finished by the AI alone.</span>
       <span><b>20</b><i class="p"></i>sent to a person.</span>
     </div>
   </div>
   <p class="note">An illustration of the 80% figure, not data.</p>
-  <p>That works if it passes on the right 20, and if the 80 it did alone are correct. But all 80 look the same when they come out. If five are wrong, nobody finds out until money has gone to the wrong place. So a careful customer has two choices: check everything again, or hope.</p>
+  <p>So somewhere there is a line. On one side is work the AI is trusted to finish. On the other is work a person still checks. Zamp's site says its AI employees send uncertain cases to a person, under a status called Needs Attention, and that the bar for acting alone should rise &ldquo;as the AI proves reliable.&rdquo;</p>
+  <p>That leaves three questions for every customer and every new process. Where should the line start? What counts as proof that it can move? How long does that proof take? I do not know how Zamp answers these today. My guess is by hand, one deployment at a time.</p>
 </section>
 
 <section class="col">
-  <h2>A second opinion on every piece of work</h2>
-  <p>The AI that does the work should not be the one that grades it. I added a small, separate checker whose only job is to look at each finished piece and say how likely it is to be wrong.</p>
+  <h2>A way to measure the line</h2>
+  <p>I added a small, separate checker. It looks at each finished piece of work and says how sure it is that the work is right. It is separate on purpose: the AI that did the work should not be the one grading it.</p>
   <div class="steps">
     <div><b>First</b><p>Zamp's AI does the work, as it does today.</p></div>
-    <div><b>Then</b><p>The checker scores each piece: a 3% chance this is wrong, or a 60% chance.</p></div>
-    <div><b>Then</b><p>The customer sets one dial. Sure enough, it goes through. Otherwise a person looks.</p></div>
+    <div><b>Then</b><p>The checker scores each piece: 97% sure, or 40% sure.</p></div>
+    <div><b>Then</b><p>One dial sets the line. Above it the work goes through. Below it a person looks.</p></div>
   </div>
-  <p>A checker is only useful if its word is good. So most of my time went into testing that, and the test is below for you to run yourself.</p>
+  <p>A dial like this is only worth having if it keeps its word. So most of my time went into testing that, and the test is below for you to run yourself.</p>
 </section>
 
 <section class="wide">
   <div class="col" style="padding:0">
     <h2>Move the dial</h2>
     <p>These are 7,106 real decisions about 418 real confidentiality agreements. Each one asks whether a contract says a particular thing, and each has an answer from a legal annotator. The checker had never seen any of them.</p>
+    <p>Here the checker answers the questions itself, cold, with no tuning, and it is right 78% of the time. So the share that goes through alone is small. Treat it as the line on day one. The better the work underneath, the more goes through.</p>
   </div>
   <div class="dial" id="dial">
     <div class="modes" role="group" aria-label="How the cutoff is chosen">
@@ -261,13 +263,13 @@ footer.col { margin-top: 4rem; padding-top: 1.3rem; padding-bottom: 4rem; border
   <ol class="year">
     <li><div><b>A customer hands over a few hundred cases their people have already reviewed.</b>They have these today, because people are checking the work.</div></li>
     <li><div><b>Within a day they see, for each kind of task, how much the AI can do alone and how often it would be wrong.</b>With the evidence behind each number.</div></li>
-    <li><div><b>They set the dial themselves, and it only offers promises it can keep.</b>As more work is reviewed, more kinds of task switch on.</div></li>
+    <li><div><b>They set the line themselves, and it only offers promises it can keep.</b>As more work is reviewed, the line moves and more kinds of task switch on.</div></li>
   </ol>
-  <p class="close">Today Zamp tells customers how much work the AI does. I want it to be able to tell them how much of it is right.</p>
+  <p class="close">Zamp has shown the AI can do the work. Next is a line every customer can see, set and move, with the proof attached.</p>
 </section>
 
 <footer class="col">
-  Contract data: Koreeda and Manning, ContractNLI (Findings of EMNLP 2021), CC BY 4.0. Checker: Kev-4B by Jared Palmer, Apache-2.0, run locally and not trained here. The Instacart figure is from zamp.ai. The dial above runs in your browser on the recorded answers; nothing is sent anywhere.
+  Contract data: Koreeda and Manning, ContractNLI (Findings of EMNLP 2021), CC BY 4.0. Checker: Kev-4B by Jared Palmer, Apache-2.0, run locally and not trained here. The Instacart figure and the Needs Attention wording are from zamp.ai. The dial above runs in your browser on the recorded answers; nothing is sent anywhere.
 </footer>
 
 <script>
