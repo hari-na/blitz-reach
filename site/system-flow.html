@@ -1,5 +1,10 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Escalation Gate</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A system flow diagram for an AI escalation gate in back-office finance operations. It walks through six pipeline stages, from reading figures off a filed PDF to logging the decision, and has a threshold slider you drag to see escalation volume, false alarms and missed problems trade off against each other. Warm paper palette, serif headings, a numbered vertical spine and a reliability-diagram sketch. Also called an exception routing pipeline, a human-in-the-loop review gate, or a confidence-gated agent architecture.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* Layout: a numbered vertical spine of pipeline stages, then the gate's three bands, then the two instruments that sit on top. */
@@ -50,7 +55,15 @@
 }
 
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+:root {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+img { max-width: 100%; }
+[hidden] { display: none !important; }
 body {
+  margin: 0;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
@@ -384,7 +397,8 @@ footer {
   .stage:not(:last-child)::before { left: 1rem; top: 2rem; }
 }
 </style>
-
+</head>
+<body>
 <div class="wrap">
 
 <h1>The Escalation Gate</h1>
@@ -652,3 +666,5 @@ footer {
   render();
 })();
 </script>
+</body>
+</html>
