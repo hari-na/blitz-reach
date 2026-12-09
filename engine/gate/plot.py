@@ -113,6 +113,41 @@ kind_rows = "".join(f'<tr><td>{t}</td><td>{bk_f[k]["n"]}</td><td>{bk_s[k]["share
 fl = A["fault_lies_with"]["confusion_truth_then_answer"]["our_reading"]
 ci = lambda d, k: f'{d["ci"][k][0]:.2f} to {d["ci"][k][1]:.2f}'
 
+# ---------- the 9B, same cases ----------
+A9 = json.load((G / "score-A-kev9b-test-audited.json").open())
+D9 = json.load((G / "score-D-kev9b.json").open())["disclosure_is_substantive"]
+s9, f9 = A9["review_would_change_outcome"], A9["review_would_change_outcome_corrected"]
+pct = lambda v: f"{v*100:.0f}%"
+def med_latency(tag):
+    l = sorted(r["latency_ms"] for r in jl(f"answers-A-{tag}.jsonl") if r.get("latency_ms"))
+    return f"{l[len(l)//2]/1000:.2f} s"
+cmp_rows = "".join(f"<tr><td>{t}</td><td>{a}</td><td>{b}</td></tr>" for t, a, b in [
+    ("Reading: ranking (AUROC)", f'{served["auroc"]:.2f}', f'{s9["auroc"]:.2f}'),
+    ("Reading: calibration error, as served", f'{served["ece"]:.2f}', f'{s9["ece"]:.2f}'),
+    ("Reading: calibration error, corrected", f'{fixed["ece"]:.2f}', f'{f9["ece"]:.2f}'),
+    ("Reading: right at 0.5, corrected", pct(fixed["accuracy"]), pct(f9["accuracy"])),
+    ("Unit swaps flagged, corrected", pct(bk_f["unit"]["share_over_half"]), pct(f9["by_kind"]["unit"]["share_over_half"])),
+    ("Last year's figure flagged, corrected", pct(bk_f["prior_year"]["share_over_half"]), pct(f9["by_kind"]["prior_year"]["share_over_half"])),
+    ("Audit passages: ranking (AUROC)", f'{dq["auroc"]:.3f}', f'{D9["auroc"]:.3f}'),
+    ("Audit passages: calibration error, as served", f'{dq["ece"]:.2f}', f'{D9["ece"]:.2f}'),
+    ("Median answer time, four requests at once", med_latency("kev4b"), med_latency("kev9b"))])
+# paired gap in ranking, resampling whole reports
+import random
+from gate.score import load_joined, auroc
+def q1(tag):
+    return {r["id"]: (r["slug"], r["answers"]["review_would_change_outcome"]["noul"], int(r["change"]))
+            for r in load_joined(G / "cases-A.jsonl", G / f"answers-A-{tag}.jsonl", G / "labels-A-audited.jsonl", "test")}
+m4, m9 = q1("kev4b"), q1("kev9b")
+by = {}
+for i in sorted(m4):
+    by.setdefault(m4[i][0], []).append(i)
+slugs, rng9, gaps = sorted(by), random.Random(5), []
+for _ in range(2000):
+    s = [i for sl in (rng9.choice(slugs) for _ in slugs) for i in by[sl]]
+    yy = [m4[i][2] for i in s]
+    gaps.append(auroc([m4[i][1] for i in s], yy) - auroc([m9[i][1] for i in s], yy))
+gaps.sort()
+
 page = (Path(__file__).with_name("calibration.template.html")).read_text(encoding="utf-8")
 fill = dict(FIG1=fig1, FIG2=fig2, REL_ROWS=rel_rows, KIND_ROWS=kind_rows, NAT_ROWS=nat_rows,
             N=served["n"], REPORTS=A["reports"], AUROC=f'{served["auroc"]:.2f}', AUROC_CI=ci(served, "auroc"),
@@ -123,9 +158,11 @@ fill = dict(FIG1=fig1, FIG2=fig2, REL_ROWS=rel_rows, KIND_ROWS=kind_rows, NAT_RO
             D_LISTED=len(counts["listed"]), D_NIL=len(counts["nil"]), D_ASSERTED=len(counts["asserted"]), D_MISSED=missed,
             D_CLEAN=len(counts["listed"]) + len(counts["nil"]), R_LISTED=rng("listed"), R_NIL=rng("nil"),
             B_N=T["n"], B_WRONG=T["wrong"], B_CAUGHT=T["caught"], B_FALSE=T["false"], B_RIGHT=T["n"] - T["wrong"],
-            B_WFALSE=f'{w_false*100:.0f}%', POP=tot)
+            B_WFALSE=f'{w_false*100:.0f}%', POP=tot,
+            CMP_ROWS=cmp_rows, GAP=f'{served["auroc"]-s9["auroc"]:.2f}', GAP_LO=f"{gaps[50]:.2f}", GAP_HI=f"{gaps[1949]:.2f}",
+            U9_S=pct(s9["by_kind"]["unit"]["share_over_half"]))
 for k, v in fill.items():
     page = page.replace("{{" + k + "}}", str(v))
 assert "{{" not in page, page[page.index("{{"):][:60]
 (ROOT / "site" / "calibration.html").write_text(page, encoding="utf-8")
-print(json.dumps({k: v for k, v in fill.items() if not k.startswith(("FIG", "REL", "KIND", "NAT"))}))
+print(json.dumps({k: v for k, v in fill.items() if not k.startswith(("FIG", "REL", "KIND", "NAT", "CMP"))}))
